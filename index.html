@@ -1629,7 +1629,7 @@ function levelRow(){
     return '<button class="lvlbtn' + (on ? " on" : "") + (done ? " done" : "") + '" data-lvl="' + p + '" title="' + tip + '"' + (open ? "" : " disabled") + '>' + (done ? "✅ " : open ? "" : "🔒 ") + PATHS[p].name + '</button>';
   }).join("");
   row.querySelectorAll("[data-lvl]").forEach(b => b.onclick = () => { if (b.dataset.lvl !== profile.path) switchLevel(b.dataset.lvl); });
-  try { if (window.ppCertButtons) ppCertButtons(row, chain); } catch(e){}   // end-of-level certificates (cert.js)
+  try { if (window.ppCertButtons) ppCertButtons(row, chain); } catch(e){ console.warn("certificates", e); }   // end-of-level certificates (cert.js)
   // just finished this level: tell them once that the next one is open
   const nx = LEVEL_NEXT[profile.path];
   if (nx && chain.indexOf(nx) >= 0 && levelDone(profile.path)){
@@ -1678,7 +1678,14 @@ function openMap(){
   const pct = Math.round(solvedAll / 30 * 100);
   $("mapBar").style.width = pct + "%"; $("mapPct").textContent = pct + "%";
   show("map"); rankShow(); gdCard();
-  if (!isTesterAcc(profile)) levelRow();
+  if (!isTesterAcc(profile)) levelRow(); else certRow();
+}
+/* certificate buttons (cert.js): students get them from levelRow; the teacher test account gets them here so teachers can check them */
+function certRow(){
+  if (!isTesterAcc(profile)){ levelRow(); return; }
+  const chain = pathsForGrade(profile.grade).indexOf(profile.path) >= 0 ? pathsForGrade(profile.grade) : [profile.path];
+  let row = $("lvlRow"); if (!row){ row = el("div", "lvlrow"); row.id = "lvlRow"; document.querySelector(".maptools").insertAdjacentElement("afterend", row); }
+  try { if (window.ppCertButtons) ppCertButtons(row, chain); } catch(e){ console.warn("certificates", e); }
 }
 /* Grade 7 Game Development unit (MakeCode Arcade): shown only when the super admin switches it on */
 let gdSW = null, gdAt = 0;
@@ -2760,9 +2767,12 @@ show("signin");
 })();
 /* read-only window for the live class leaderboard (leaderboard.js) */
 window.PPLive = { profile: () => profile, ready: () => !!(profile && prog), solved: () => (prog ? solvedCount() : 0), confetti, say, sfx };
+/* read-only window for the end-of-level certificates (cert.js), which cannot see the names inside this block */
+window.PPCert = { get profile(){ return profile; }, get prog(){ return prog; }, DATA, PATHS, POINTS_EACH, LEVEL_NEXT, load, slug, saveAccount, sfx,
+  refresh: () => { try { if (profile && prog) certRow(); } catch(e){} } };
 })();
 </script>
 <script src="leaderboard.js?v=20261112pop"></script>
-<script src="cert.js?v=20261124lessons" charset="utf-8"></script>
+<script src="cert.js?v=20261130bridge" charset="utf-8"></script>
 </body>
 </html>

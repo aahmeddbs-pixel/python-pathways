@@ -2,6 +2,10 @@
    A student who finishes every exercise in a level gets a "Download certificate" button. The certificate is drawn
    on a canvas and saved as a one-page A4 landscape PDF (no extra libraries needed). */
 (function(){
+  /* 30 Nov 2026: the course page keeps its code private, so cert.js could never see the student or their progress
+     (every call failed silently and no certificate button ever appeared). It now reads them through window.PPCert. */
+  const C = new Proxy({}, { get: (t, k) => (window.PPCert || {})[k] });
+  const load = (k, d) => C.load(k, d), slug = v => C.slug(v), saveAccount = a => C.saveAccount(a), sfx = n => { if (C.sfx) C.sfx(n); };
   const NAVY = "#1B2D4E", RED = "#DC2B3E", INK = "#16223A", MUTED = "#5B6782", LINE = "#D8DEEA", SOFT = "#9AA7C2";
   const METAL = { b: ["#E7B48A", "#B87333", "#7A4A1E", "BRONZE"], i: ["#E4E9EF", "#8E9AA8", "#5C6775", "SILVER"], a: ["#F7E08A", "#C9A227", "#8A6A0C", "GOLD"] };
   const TIER = p => /advanced/.test(p) ? "a" : /intermediate/.test(p) ? "i" : "b";
@@ -14,27 +18,27 @@
   const CODE = { b: ['print("Level complete!")', "# Beginner \u2713"], i: ["for skill in level:", "    mastered(skill)  # \u2713"], a: ["class Programmer:", '    level = "Advanced"  # \u2713'] };
   const LEVEL_WORD = { b: "Beginner", i: "Intermediate", a: "Advanced" };
 
-  function levelProg(p){ return p === profile.path && prog ? prog : load("pyl_" + p + "_" + slug(profile.name), null); }
+  function levelProg(p){ return p === C.profile.path && C.prog ? C.prog : load("pyl_" + p + "_" + slug(C.profile.name), null); }
   function levelStats(p){
-    const pr = levelProg(p) || { lessons:{} }, ls = DATA.lessons[p] || []; let total = 0, solved = 0;
+    const pr = levelProg(p) || { lessons:{} }, ls = C.DATA.lessons[p] || []; let total = 0, solved = 0;
     ls.forEach((L, i) => { const s = pr.lessons && pr.lessons[i + 1]; L.ex.forEach(q => { total++; if (s && s.solved && s.solved[q]) solved++; }); });
-    return { total, solved, points: Math.max(0, solved * POINTS_EACH - (pr.spent || 0)) };
+    return { total, solved, points: Math.max(0, solved * C.POINTS_EACH - (pr.spent || 0)) };
   }
   /* a level counts as complete for the certificate when every lesson is finished: submitted (green "Submitted") or every exercise solved. Not every exercise has to be perfect. */
   function lessonsDone(p){
-    const pr = levelProg(p) || { lessons:{} }, ls = DATA.lessons[p] || [];
+    const pr = levelProg(p) || { lessons:{} }, ls = C.DATA.lessons[p] || [];
     const done = ls.filter((L, i) => { const s = pr.lessons && pr.lessons[i + 1]; if (!s) return false;
       return (s.submissions || []).some(x => x.complete) || L.ex.every(q => s.solved && s.solved[q]); }).length;
     return { done, total: ls.length };
   }
   function certDone(p){ const l = lessonsDone(p); return l.total > 0 && l.done >= l.total; }
   function doneAt(p){
-    profile.certAt = profile.certAt || {};
-    if (!profile.certAt[p]){ profile.certAt[p] = (profile.lvlCheered && profile.lvlCheered[p]) || Date.now(); try { saveAccount(profile); } catch(e){} }
-    return profile.certAt[p];
+    C.profile.certAt = C.profile.certAt || {};
+    if (!C.profile.certAt[p]){ C.profile.certAt[p] = (C.profile.lvlCheered && C.profile.lvlCheered[p]) || Date.now(); try { saveAccount(C.profile); } catch(e){} }
+    return C.profile.certAt[p];
   }
   function certNo(p, at){
-    let h = 7; const s = (profile.email || profile.name || "") + "|" + p; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    let h = 7; const s = (C.profile.email || C.profile.name || "") + "|" + p; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
     return "PP-" + (/^dp_/.test(p) ? "DP" : "") + TIER(p).toUpperCase() + "-" + new Date(at).getFullYear() + "-" + String(h % 10000).padStart(4, "0");
   }
 
@@ -66,13 +70,13 @@
     x.fillStyle = MUTED; font("400", 3.4); x.fillText("Computer Science \u00b7 SISD Design and Computing", L + 29, 34.6);
     // titles
     x.fillStyle = RED; font("900", 3.7); spaced("CERTIFICATE OF ACHIEVEMENT", L, 52, 1.1);
-    const lvName = PATHS[p].name.replace(/\s*\(.*\)\s*$/, "");
+    const lvName = C.PATHS[p].name.replace(/\s*\(.*\)\s*$/, "");
     x.fillStyle = NAVY; font("900", 10.6); x.fillText("Python Pathways:", L, 63.5);
     x.fillStyle = m[2]; x.fillText(lvName, L, 75);
     // name
     x.fillStyle = MUTED; font("400", 4.2); x.fillText("This certifies that", L, 87);
-    let ns = 11.6; font("700", ns); while (x.measureText(profile.name).width > 160 && ns > 7){ ns -= .4; font("700", ns); }
-    x.fillStyle = INK; x.fillText(profile.name, L, 99.5);
+    let ns = 11.6; font("700", ns); while (x.measureText(C.profile.name).width > 160 && ns > 7){ ns -= .4; font("700", ns); }
+    x.fillStyle = INK; x.fillText(C.profile.name, L, 99.5);
     x.strokeStyle = LINE; x.lineWidth = .5; x.beginPath(); x.moveTo(L, 103.5); x.lineTo(L + 172, 103.5); x.stroke();
     // what they did (bold parts, wrapped)
     const segs = [["has completed all " + lessonsDone(p).total + " lessons in the ", 0], [lvName, 1], [" level of Python Pathways, showing they can use ", 0], [SKILLS[p] || SKILLS[t === "a" ? "advanced" : t === "i" ? "intermediate" : "beginner"], 1], [" " + VERB[t], 0]];
@@ -83,7 +87,7 @@
       if (cx + ww > L + maxW){ cx = L; cy += lh; }
       x.fillStyle = b ? NAVY : INK; x.fillText(w, cx, cy); cx += ww; });
     // stat boxes
-    const boxes = [["Grade " + (profile.grade || ""), "GRADE"], [lessonsDone(p).done + " / " + lessonsDone(p).total, "LESSONS COMPLETE"], [st.solved + " / " + st.total, "EXERCISES SOLVED"], [st.points.toLocaleString("en-GB"), "POINTS EARNED"],
+    const boxes = [["Grade " + (C.profile.grade || ""), "GRADE"], [lessonsDone(p).done + " / " + lessonsDone(p).total, "LESSONS COMPLETE"], [st.solved + " / " + st.total, "EXERCISES SOLVED"], [st.points.toLocaleString("en-GB"), "POINTS EARNED"],
       [new Date(at).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }), "DATE COMPLETED"]];
     let bx = L, by = cy + 8;
     boxes.forEach(([v, k]) => { font("700", 3); const kw = x.measureText(k).width + k.length * .25; font("700", 5.3); const bw2 = Math.max(36, x.measureText(v).width + 8, kw + 8);
@@ -102,7 +106,7 @@
     font("900", 7, "Menlo, Consolas, monospace"); x.fillText(">_ py", sx, sy + 3.5);
     font("700", 2.7); x.fillText(m[3], sx, sy + 8.5); x.shadowBlur = 0; x.shadowColor = "transparent"; x.textAlign = "left";
     // signature
-    const teacher = profile.teacher || "Mr. Ahmed";
+    const teacher = C.profile.teacher || "Mr. Ahmed";
     x.fillStyle = NAVY; font("400", 7.6, '"Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive'); x.fillText(teacher, L, 180);
     x.strokeStyle = NAVY; x.lineWidth = .4; x.beginPath(); x.moveTo(L, 183); x.lineTo(L + 62, 183); x.stroke();
     x.fillStyle = INK; font("700", 3.6); x.fillText(teacher, L, 187.5);
@@ -133,7 +137,7 @@
   async function download(p){
     try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch(e){}
     const blob = pdfFromCanvas(draw(p)), a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "SISD Python Pathways " + PATHS[p].name.replace(/\s*\(.*\)\s*$/, "") + " certificate - " + profile.name + ".pdf";
+    a.href = URL.createObjectURL(blob); a.download = "SISD Python Pathways " + C.PATHS[p].name.replace(/\s*\(.*\)\s*$/, "") + " certificate - " + C.profile.name + ".pdf";
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
     try { sfx("unlock"); } catch(e){}
   }
@@ -144,19 +148,19 @@
     const old = document.getElementById("certRow"); if (old) old.remove();
     const exp = document.getElementById("exportBtn"); let box = document.getElementById("certBtns");
     if (!box && exp){ box = document.createElement("span"); box.id = "certBtns"; box.style.cssText = "display:inline-flex;flex-wrap:wrap;gap:8px"; (exp.nextElementSibling && exp.nextElementSibling.tagName === "SPAN" ? exp.nextElementSibling : exp).insertAdjacentElement("afterend", box); }
-    const upto = Math.max(0, chain.indexOf(profile.path)), levels = chain.slice(0, upto + 1), done = chain.filter(p => certDone(p));
+    const upto = Math.max(0, chain.indexOf(C.profile.path)), levels = chain.slice(0, upto + 1), done = chain.filter(p => certDone(p));
     if (box){
-      box.innerHTML = levels.map(p => { const nm = PATHS[p].name.replace(/\s*\(.*\)\s*$/, ""), ok = certDone(p), ld = lessonsDone(p);
+      box.innerHTML = levels.map(p => { const nm = C.PATHS[p].name.replace(/\s*\(.*\)\s*$/, ""), ok = certDone(p), ld = lessonsDone(p);
         return ok ? '<button class="btn" data-cert="' + p + '" style="background:#1E8A55;border-color:#1E8A55;color:#fff" title="Download your ' + nm + ' certificate (PDF)">\ud83c\udfc5 ' + nm + ' certificate</button>'
           : '<button class="btn" disabled style="background:#E3E7EE;border-color:#E3E7EE;color:#5B6782;cursor:not-allowed;opacity:1" title="Finish every lesson in ' + nm + ' to unlock your certificate (' + ld.done + ' of ' + ld.total + ' lessons done)">\ud83d\udd12 ' + nm + ' certificate (' + ld.done + '/' + ld.total + ' lessons)</button>'; }).join("");
       box.querySelectorAll("[data-cert]").forEach(b => b.onclick = () => download(b.dataset.cert));
     }
     done.forEach(doneAt);
     // the last level has no "next level" pop-up, so congratulate once here
-    done.filter(p => !LEVEL_NEXT[p]).forEach(p => {
-      profile.certCheered = profile.certCheered || {}; if (profile.certCheered[p]) return;
-      profile.certCheered[p] = Date.now(); try { saveAccount(profile); } catch(e){}
-      const bg = document.createElement("div"), nm = PATHS[p].name.replace(/\s*\(.*\)\s*$/, ""); bg.className = "modal-bg";
+    done.filter(p => !C.LEVEL_NEXT[p]).forEach(p => {
+      C.profile.certCheered = C.profile.certCheered || {}; if (C.profile.certCheered[p]) return;
+      C.profile.certCheered[p] = Date.now(); try { saveAccount(C.profile); } catch(e){}
+      const bg = document.createElement("div"), nm = C.PATHS[p].name.replace(/\s*\(.*\)\s*$/, ""); bg.className = "modal-bg";
       bg.innerHTML = '<div class="modal" style="text-align:center"><div style="font-size:3rem">\ud83c\udfc6</div><h2>You finished ' + nm + '!</h2><p style="margin-top:8px">Every exercise is done. Download your SISD certificate.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn" id="cOk" style="background:#C9A227">\ud83c\udfc5 Download my certificate</button><button class="btn ghost" id="cNo">Later</button></div></div>';
       document.body.appendChild(bg);
       bg.querySelector("#cOk").onclick = () => { download(p); bg.remove(); }; bg.querySelector("#cNo").onclick = () => bg.remove();
@@ -164,3 +168,5 @@
   };
   window.ppCertDownload = download;
 })();
+/* a student who was put straight back in on page refresh reached the map before this file loaded: draw the buttons now */
+try { if (window.PPCert && window.PPCert.refresh) window.PPCert.refresh(); } catch(e){}
