@@ -203,7 +203,54 @@ const newKey = () => e64(crypto.getRandomValues(new Uint8Array(32)));
 async function findKey(email, pw){ const c = cfg(); if (!c) return null; return openWrap(c, await derive(email, pw)); }
 async function emailTaken(email){ const c = cfg(); if (!c) return false; const id = await emailId(email); return !!(versions(await cells(c, "E", id + "|", 1)))["E|" + id]; }
 async function push(dk, savedAt, bundle){ const c = cfg(); if (!c) return; queueRow("D", await dataId(dk), String(savedAt), await seal(dk, JSON.stringify({ v: 2, savedAt, bundle }))); flush(); }
+/* ---- 2 Dec 2026 (Computer Science, sync v3): only what changed is saved online ----
+   "X" row: one small index per student (account details, and per lesson what is solved/submitted, no code).
+   "Q" rows: one per lesson, sent only when that lesson changed. A finished lesson's last Q row is its archive: a new
+   computer downloads the index and the unfinished lessons only; a finished lesson is fetched when the student opens it. */
+const lessonId = (did, p, n) => did + "-" + p + "-" + n;
+async function cellsOr(c, kind, ids, limit){
+  if (!ids.length) return [];
+  const out = []; let ok = 0, err = null, locs = [];
+  for (const s of [c].concat(c.old || [])){ try { locs = locs.concat((await column(s)).locs.map(l => Object.assign({ s }, l))); } catch(e){ err = e; } }
+  await Promise.all(locs.map(l => gvizRaw(l.s, `select ${l.col} where ${ids.map(id => `${l.col} starts with '${PFX}|${kind}|${id}|'`).join(" or ")} order by ${l.time} desc limit ${limit}`, l.sheet)
+    .then(r => { ok++; ((r.table && r.table.rows) || []).forEach(row => out.push(((row.c || [])[0] || {}).v || "")); }, e => { err = e; })));
+  if (!ok && err) throw err; return out;
+}
+async function pushParts(dk, savedAt, head, lessons){
+  const c = cfg(); if (!c) return; const did = await dataId(dk), ver = String(savedAt);
+  for (const x of lessons) queueRow("Q", lessonId(did, x.p, x.n), ver, await seal(dk, JSON.stringify({ v: 3, p: x.p, n: x.n, savedAt, s: x.s })));
+  if (head) queueRow("X", did, ver, await seal(dk, JSON.stringify({ v: 3, savedAt, acct: head.acct, idx: head.idx })));   // after the lessons, so the index never points at a lesson that hasn't gone yet
+  flush();
+}
+/* one lesson's saved copy (a finished lesson the student has just opened). null = never saved online. Throws if unreachable. */
+async function pullLesson(dk, p, n){
+  const c = cfg(); if (!c) return null; const id = lessonId(await dataId(dk), p, n);
+  const list = (versions(await cells(c, "Q", id + "|", 6)))["Q|" + id] || [];
+  for (const v of list){ try { const o = JSON.parse(await open(dk, v.text)); if (o && o.s) return o.s; } catch(e){} }
+  return null;
+}
+const verOf = rows => rows.reduce((m, x) => Math.max(m, +String(x).split("|")[3] || 0), 0);
+async function pullV3(c, dk, did){
+  const xl = (versions(await cells(c, "X", did + "|", 4)))["X|" + did] || []; let x = null;
+  for (const v of xl){ try { const o = JSON.parse(await open(dk, v.text)); if (o && o.idx){ x = o; break; } } catch(e){} }
+  if (!x) return null;
+  const want = []; Object.keys(x.idx).forEach(p => Object.keys((x.idx[p] || {}).L || {}).forEach(n => { if (!x.idx[p].L[n].fin) want.push([p, n]); }));
+  const got = {};
+  if (want.length){ const all = versions(await cellsOr(c, "Q", want.map(([p, n]) => lessonId(did, p, n)), want.length * 4 + 10));
+    for (const [p, n] of want){ for (const v of all["Q|" + lessonId(did, p, n)] || []){ try { const o = JSON.parse(await open(dk, v.text)); if (o && o.s){ got[p + "|" + n] = o.s; break; } } catch(e){} } } }
+  const progress = {};
+  Object.keys(x.idx).forEach(p => { const P = x.idx[p] || {}; progress[p] = Object.assign({}, P.meta || {}, { lessons: {} });
+    Object.keys(P.L || {}).forEach(n => { const sm = Object.assign({}, P.L[n]); delete sm.fin;
+      progress[p].lessons[n] = got[p + "|" + n] || Object.assign(sm, { _arch: 1 }); }); });   // finished (or not yet arrived): summary only, fetched when opened
+  return { savedAt: x.savedAt, bundle: { acct: x.acct, progress }, v3: true };
+}
 async function pull(dk){
+  const c = cfg(); if (!c) return null; const did = await dataId(dk);
+  const [xRows, dRows] = await Promise.all([cells(c, "X", did + "|", 1).catch(() => []), cells(c, "D", did + "|", 1).catch(() => [])]);
+  if (xRows.length && verOf(xRows) >= verOf(dRows)){ const r = await pullV3(c, dk, did); if (r) return r; }
+  return pullFull(dk);
+}
+async function pullFull(dk){
   const c = cfg(); if (!c) return null; const did = await dataId(dk), list = (versions(await cells(c, "D", did + "|", 80)))["D|" + did] || [];
   for (const v of list){ try { const o = JSON.parse(await open(dk, v.text)); if (o && (o.bundle || o.data)) return { savedAt: o.savedAt, bundle: o.bundle || null, data: o.data || null }; } catch(e){} }
   return null;
@@ -212,7 +259,7 @@ async function pull(dk){
    page can tell within seconds that another computer has saved newer work */
 async function head(dk){
   const c = cfg(); if (!c) return 0; const did = await dataId(dk), L = (await column(c)).locs;
-  const got = await Promise.all(L.map(l => gvizRaw(c, `select ${l.col} where ${l.col} starts with '${PFX}|D|${did}|' order by ${l.time} desc limit 1`, l.sheet).then(r => r, () => null)));
+  const got = await Promise.all(L.map(l => gvizRaw(c, `select ${l.col} where ${l.col} starts with '${PFX}|D|${did}|' or ${l.col} starts with '${PFX}|X|${did}|' order by ${l.time} desc limit 1`, l.sheet).then(r => r, () => null)));
   let best = 0; got.forEach(r => (((r && r.table && r.table.rows) || [])).forEach(row => { const v = +String(((row.c || [])[0] || {}).v || "").split("|")[3] || 0; if (v > best) best = v; }));
   return best;
 }
@@ -312,7 +359,7 @@ async function boardRead(prefix){
   Object.keys(all).forEach(k => { out[k.slice(2)] = all[k][0].text; });
   return out;
 }
-return { enabled, findKey, newKey, publishWrap, emailTaken, push, pull, head, flush, adminReset, resetWithKey, recoveryKey, test, escrowSecret, readSecrets, sealForStaff, openForStaff, boardPost, boardRead, queued: () => getQ().length };
+return { enabled, findKey, newKey, publishWrap, emailTaken, push, pull, head, pushParts, pullLesson, flush, adminReset, resetWithKey, recoveryKey, test, escrowSecret, readSecrets, sealForStaff, openForStaff, boardPost, boardRead, queued: () => getQ().length };
 }
 window.PPSync = ppMake({ pfx:"PPS2", e:"pp-e|", d:"pp-d|", v:"pp-v2|", q:"pyl_syncq" });
 /* the same locked sync for the Design course's accounts (school email + password) */

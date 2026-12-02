@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light only">
 <script>try{if(window.top!==window.self){window.top.location=window.self.location}}catch(e){document.documentElement.style.display="none"}</script>
-<script src="pp-sync.js?v=20261126auto"></script>
+<script src="pp-sync.js?v=20261202parts"></script>
 <script src="work-docx.js?v=20261118blue"></script>
 <script src="/sisd-design-and-computing/sdc.js?v=20261202sync"></script>
 <script>window.SDC && SDC.require(["cs"]);</script>
@@ -1437,19 +1437,62 @@ const hashStr2 = t => { let h = 2166136261; for (let i = 0; i < t.length; i++){ 
 /* 2 Dec 2026: one full copy online at most once a minute (it was every 10 seconds while typing, which filled a sync
    sheet a day). Work still saves on this computer every 10 seconds, and leaving or hiding the page sends straight away. */
 const NET_GAP = 60000; let netAt = 0;
+/* 2 Dec 2026: only what changed goes online. One small index (what is solved/submitted per lesson, no code) and,
+   for each lesson changed since the last save, that lesson alone. A finished lesson is not sent again unless it
+   changes: its last copy online is its archive, fetched on another computer only when the student opens it. */
+const LESSON_SKIP = new Set(["activeMs", "ms", "nudges"]);
+const lessonHash = v => hashStr2(JSON.stringify(v, (k, x) => LESSON_SKIP.has(k) ? undefined : x));
+function lessonFin(p, n, v){ const L = (DATA.lessons[p] || [])[n - 1]; return !!v && (((v.submissions || []).length > 0) || (!!L && L.ex.length > 0 && L.ex.every(q => (v.solved || {})[q]))); }
+function lessonSummary(v){ const o = {}; Object.keys(v || {}).forEach(k => { if (k !== "code" && k !== "errs" && k !== "exq" && k !== "_arch") o[k] = v[k]; });
+  if (o.prac && o.prac.cur){ o.prac = Object.assign({}, o.prac); delete o.prac.cur; } o.code = {}; o.errs = {}; return o; }
+function syncParts(b, P){
+  const idx = {}, changed = []; P.sentH = P.sentH || {};
+  Object.keys(b.progress).forEach(p => { const v = b.progress[p], meta = Object.assign({}, v); delete meta.lessons; idx[p] = { meta, L: {} };
+    Object.keys(v.lessons || {}).forEach(n => { const ls = v.lessons[n]; if (!ls) return;
+      idx[p].L[n] = Object.assign(lessonSummary(ls), { fin: lessonFin(p, +n, ls) ? 1 : 0 });
+      if (ls._arch) return;   // a finished lesson not downloaded on this computer: never sent from here
+      const h = lessonHash(ls); if (P.sentH[p + "|" + n] !== h) changed.push({ p, n, s: ls, h }); }); });
+  return { head: { acct: b.acct, idx }, changed };
+}
 async function syncNow(force){
   const P = profile; if (!P || !P.dk || !PPSync.enabled() || syncBusy) return;
   if (!force && netAt && Date.now() - netAt < NET_GAP){ syncDirty = true; return; }
   syncBusy = true; syncDirty = false;
   try {
-    const b = bundleNow(), sig = hashStr2(JSON.stringify(b, (k, v) => SYNC_SKIP.has(k) ? undefined : v));
-    if (force === true || P.syncSig !== sig){   // "leave" (page hidden or closed): no waiting, but only if something changed
-      P.syncSig = sig; P.savedAt = Math.max(Date.now(), (P.savedAt || 0) + 1);
-      const all = accounts(); if (all[slug(P.name)]){ all[slug(P.name)].syncSig = P.syncSig; all[slug(P.name)].savedAt = P.savedAt; localStorage.setItem(ACC_KEY, JSON.stringify(all)); }
-      netAt = Date.now(); await PPSync.push(P.dk, P.savedAt, b);
+    const { head, changed } = syncParts(bundleNow(), P), hh = lessonHash(head);
+    if (force === true || changed.length || P.sentHead !== hh){   // "leave" (page hidden or closed): no waiting, but only if something changed
+      P.savedAt = Math.max(Date.now(), (P.savedAt || 0) + 1); P.sentHead = hh; P.syncSig = hh;
+      changed.forEach(x => { P.sentH[x.p + "|" + x.n] = x.h; });
+      const all = accounts(); if (all[slug(P.name)]){ Object.assign(all[slug(P.name)], { syncSig: P.syncSig, savedAt: P.savedAt, sentH: P.sentH, sentHead: P.sentHead }); localStorage.setItem(ACC_KEY, JSON.stringify(all)); }
+      netAt = Date.now(); await PPSync.pushParts(P.dk, P.savedAt, head, changed.map(x => ({ p: x.p, n: x.n, s: x.s })));
     } else PPSync.flush();
   } catch(e){ syncDirty = true; }
   finally { syncBusy = false; }
+}
+/* lessons that came down in the new format are already online: don't send them back */
+function markPulled(acc, got){
+  if (!acc || !got || !got.v3 || !got.bundle) return; acc.sentH = acc.sentH || {};
+  Object.keys(got.bundle.progress || {}).forEach(p => Object.keys((got.bundle.progress[p] || {}).lessons || {}).forEach(n => { const v = got.bundle.progress[p].lessons[n];
+    if (v && !v._arch) acc.sentH[p + "|" + n] = lessonHash(v); }));
+}
+/* a finished lesson that lives only online (archived): fetch it when the student opens it (or downloads their work) */
+async function loadArchived(p, n, quiet){
+  const P = profile; if (!P) return false;
+  const k = "pyl_" + p + "_" + slug(P.name), store0 = p === P.path ? prog : load(k, null), v = store0 && store0.lessons && store0.lessons[n];
+  if (!v || !v._arch) return true;
+  let full = null;
+  if (P.dk && PPSync.enabled()){
+    if (!quiet) try { toastPy("Opening your finished lesson…"); } catch(e){}
+    try { full = await PPSync.pullLesson(P.dk, p, n); }
+    catch(e){ if (!quiet) try { toastPy("Your finished lesson couldn't be loaded just now. Check the internet connection and try again."); } catch(e2){} return false; }
+  }
+  if (profile !== P) return false;
+  const target = p === P.path ? prog : load(k, null); if (!target || !target.lessons) return false;
+  if (full){ target.lessons[n] = full; P.sentH = P.sentH || {}; P.sentH[p + "|" + n] = lessonHash(full); }
+  else { const o = Object.assign({}, v); delete o._arch; target.lessons[n] = o; }   // never saved online: open what is known
+  if (p === P.path) saveProg(); else store(k, target);
+  const all = accounts(); if (all[slug(P.name)]){ all[slug(P.name)].sentH = P.sentH; localStorage.setItem(ACC_KEY, JSON.stringify(all)); }
+  return true;
 }
 /* Save every 10 seconds, on its own clock (the lesson countdown never triggers a save): on this computer, then online
    if anything really changed (timers alone don't count). */
@@ -1473,7 +1516,8 @@ const lessonScore = s => solvedN(s) * 100 + (((s.prac || {}).done || []).length)
 /* never lose progress: per lesson, keep whichever copy (this computer's or the online one) has more done */
 function mergeProg(a, b){
   const out = JSON.parse(JSON.stringify(a)); out.lessons = out.lessons || {};
-  Object.keys((b && b.lessons) || {}).forEach(n => { const x = out.lessons[n], y = b.lessons[n]; if (!x || lessonScore(y) > lessonScore(x)) out.lessons[n] = y; });
+  Object.keys((b && b.lessons) || {}).forEach(n => { const x = out.lessons[n], y = b.lessons[n]; if (!y) return;
+    if (!x || lessonScore(y) > lessonScore(x) || (x._arch && !y._arch && lessonScore(y) >= lessonScore(x))) out.lessons[n] = y; });   // an archived summary never replaces the full lesson
   out.spent = Math.max(a.spent || 0, (b && b.spent) || 0); return out;
 }
 function applyBundle(acc, bundle, withAcct){
@@ -1489,7 +1533,7 @@ async function restoreFromCloud(name, pin){
   const dk = await PPSync.findKey(slug(name), pin); if (!dk) return null;
   const got = await PPSync.pull(dk); if (!got || !got.bundle || !got.bundle.acct || !got.bundle.acct.name) return null;
   const acc = {name: niceName(String(got.bundle.acct.name).slice(0, 60)), dk, syncSig: "", savedAt: got.savedAt};
-  acc.pin = pinHash(acc.name, pin); acc.wrapFor = acc.pin; applyBundle(acc, got.bundle, true); saveAccount(acc); return acc;
+  acc.pin = pinHash(acc.name, pin); acc.wrapFor = acc.pin; applyBundle(acc, got.bundle, true); markPulled(acc, got); saveAccount(acc); return acc;
 }
 /* 25 Nov 2026: work from another computer that arrives after the student is already in.
    Sign-in only waits 1.5 s, so the merged copy used to land in storage while the page kept showing (and then saved
@@ -1514,7 +1558,7 @@ setInterval(async () => {
   try { const v = await PPSync.head(P.dk); if (!v || v <= (P.savedAt || 0) || profile !== P) return;
     const got = await PPSync.pull(P.dk); if (!got || profile !== P || !(got.savedAt > (P.savedAt || 0))) return;
     try { saveCode(); } catch(e){} saveProg();   // what is typed here is kept: merging keeps the fuller copy of every lesson
-    applyBundle(P, got.bundle, false); P.savedAt = got.savedAt; saveAccount(P);
+    applyBundle(P, got.bundle, false); markPulled(P, got); P.savedAt = got.savedAt; saveAccount(P);
     if (catchUp(P)) setTimeout(() => { if (profile === P) syncNow(true); }, 1500);   // send the merged copy so both computers agree
   } catch(e){} finally { liveBusyPy = false; }
 }, 10000);
@@ -1527,7 +1571,7 @@ async function ensureSync(acc, pin){
     // syncV 4: send the online key again once to the new sync sheet (the old one stopped taking rows on 16 Nov 2026, so PINs set after that never arrived)
     const wrapping = (acc.wrapFor !== acc.pin || acc.syncV !== 4) ? PPSync.publishWrap(slug(acc.name), pin, acc.dk).then(() => { acc.wrapFor = acc.pin; acc.syncV = 4; saveAccount(acc); }) : null;
     const got = await pulling;
-    if (got){ applyBundle(acc, got.bundle, got.savedAt > (acc.savedAt || 0) && !!acc.savedAt); acc.savedAt = Math.max(acc.savedAt || 0, got.savedAt); }
+    if (got){ applyBundle(acc, got.bundle, got.savedAt > (acc.savedAt || 0) && !!acc.savedAt); markPulled(acc, got); acc.savedAt = Math.max(acc.savedAt || 0, got.savedAt); }
     acc.syncSig = ""; saveAccount(acc);
     catchUp(acc);   // the student may already be on the map or in a lesson: bring the merged work onto the screen
     if (wrapping) await wrapping;
@@ -1709,6 +1753,8 @@ $("backMap").onclick = () => { saveCode(); stopClock(); openMap(); };
 
 /* ---------------- Lesson ---------------- */
 function openLesson(n, resumeStep){
+  const s0 = prog && prog.lessons && prog.lessons[n];
+  if (s0 && s0._arch){ loadArchived(profile.path, n).then(ok => { if (ok && profile && !(prog.lessons[n] || {})._arch) openLesson(n, resumeStep); }); return; }
   cur.lesson = n;
   const L = DATA.lessons[profile.path][n - 1], s = lessonState(n), d = today();
   s.days[d] = s.days[d] || {start:Date.now(), activeMs:0};
@@ -2096,6 +2142,11 @@ function myWorkReport(){
 async function downloadMyWork(btn){
   if (!window.WorkDocx){ alert("The download tool did not load. Check the internet connection and refresh the page."); return; }
   try { saveProg(); } catch(e){}
+  const label0 = btn ? btn.textContent : "";
+  if (btn){ btn.disabled = true; btn.textContent = "Fetching your finished lessons…"; }
+  for (const p of Object.keys(PATHS)){ const v = p === profile.path ? prog : load("pyl_" + p + "_" + slug(profile.name), null);
+    for (const n of Object.keys((v && v.lessons) || {})) if (v.lessons[n] && v.lessons[n]._arch){ if (!(await loadArchived(p, n, true))){ if (btn){ btn.disabled = false; btn.textContent = label0; } alert("Some of your finished lessons couldn't be fetched. Check the internet connection and try again."); return; } } }
+  if (btn){ btn.disabled = false; btn.textContent = label0; }
   const R = myWorkReport();
   if (!R.blocks.length){ alert("There is no work to download yet. Have a go at a lesson exercise first."); return; }
   const t0 = btn ? btn.textContent : ""; if (btn){ btn.disabled = true; btn.textContent = "Making your Word document…"; }
