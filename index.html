@@ -9,7 +9,7 @@
 <script>try{if(window.top!==window.self){window.top.location=window.self.location}}catch(e){document.documentElement.style.display="none"}</script>
 <script src="pp-sync.js?v=20261126auto"></script>
 <script src="work-docx.js?v=20261118blue"></script>
-<script src="/sisd-design-and-computing/sdc.js?v=20261130restore"></script>
+<script src="/sisd-design-and-computing/sdc.js?v=20261202sync"></script>
 <script>window.SDC && SDC.require(["cs"]);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1434,15 +1434,19 @@ function bundleNow(){
   return {acct, progress};
 }
 const hashStr2 = t => { let h = 2166136261; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "." + t.length; };
+/* 2 Dec 2026: one full copy online at most once a minute (it was every 10 seconds while typing, which filled a sync
+   sheet a day). Work still saves on this computer every 10 seconds, and leaving or hiding the page sends straight away. */
+const NET_GAP = 60000; let netAt = 0;
 async function syncNow(force){
   const P = profile; if (!P || !P.dk || !PPSync.enabled() || syncBusy) return;
+  if (!force && netAt && Date.now() - netAt < NET_GAP){ syncDirty = true; return; }
   syncBusy = true; syncDirty = false;
   try {
     const b = bundleNow(), sig = hashStr2(JSON.stringify(b, (k, v) => SYNC_SKIP.has(k) ? undefined : v));
-    if (force || P.syncSig !== sig){
+    if (force === true || P.syncSig !== sig){   // "leave" (page hidden or closed): no waiting, but only if something changed
       P.syncSig = sig; P.savedAt = Math.max(Date.now(), (P.savedAt || 0) + 1);
       const all = accounts(); if (all[slug(P.name)]){ all[slug(P.name)].syncSig = P.syncSig; all[slug(P.name)].savedAt = P.savedAt; localStorage.setItem(ACC_KEY, JSON.stringify(all)); }
-      await PPSync.push(P.dk, P.savedAt, b);
+      netAt = Date.now(); await PPSync.push(P.dk, P.savedAt, b);
     } else PPSync.flush();
   } catch(e){ syncDirty = true; }
   finally { syncBusy = false; }
@@ -1462,8 +1466,8 @@ setInterval(() => {
 }, 10000);
 /* "Saving… / ✓ Saved" in the top bar */
 try { if (window.SDC && SDC.saveBadge) SDC.saveBadge.watch(() => ({ on: !!(SDCG && profile && profile.dk && PPSync.enabled()), pending: syncBusy || PPSync.queued() > 0 })); } catch(e){}
-window.addEventListener("pagehide", () => { try { if (profile && profile.dk) { saveCode(); syncNow(true); } } catch(e){} });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { try { if (profile && profile.dk) syncNow(true); } catch(e){} } });
+window.addEventListener("pagehide", () => { try { if (profile && profile.dk) { saveCode(); syncNow("leave"); } } catch(e){} });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { try { if (profile && profile.dk) { try { saveCode(); } catch(e){} syncNow("leave"); }; } catch(e){} } });
 const solvedN = s => Object.keys(s.solved || {}).filter(k => s.solved[k]).length;
 const lessonScore = s => solvedN(s) * 100 + (((s.prac || {}).done || []).length) + ((s.submissions || []).length) * 50 + Object.keys(s.days || {}).length;
 /* never lose progress: per lesson, keep whichever copy (this computer's or the online one) has more done */
