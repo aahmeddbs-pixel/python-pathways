@@ -9,7 +9,9 @@
 <script>try{if(window.top!==window.self){window.top.location=window.self.location}}catch(e){document.documentElement.style.display="none"}</script>
 <script src="/sisd-design-and-computing/sdc.js?v=20261126auto"></script>
 <script>window.SDC && SDC.require(["cs"]);</script>
-<script src="game-dev-data.js?v=20261116gd"></script>
+<script src="game-dev-data.js?v=20261207sa"></script>
+<script src="scratch-academy.js?v=20261207sa"></script>
+<script src="scratchblocks.min.js?v=3.7.2"></script>
 <script src="work-docx.js?v=20261118blue"></script>
 <style>
 :root{--navy:#1B2D4E;--navy-d:#101d35;--red:#DC2B3E;--red-d:#b81f30;--bg:#F3F5F9;--card:#fff;--ink:#16223A;--muted:#5B6782;--line:#D8DEEA;--soft:#E9EDF5;
@@ -43,6 +45,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 2px 10px rgba(11,33,73,.06);margin-bottom:14px}
 h2{font-size:1.35rem;font-weight:900}h3{font-size:1.1rem;font-weight:900}
 .muted{color:var(--muted)}.small{font-size:.88rem}
+a.btn{text-decoration:none;display:inline-block}
 .btn{border:none;border-radius:11px;padding:10px 16px;background:var(--navy);color:#fff;font-weight:800;box-shadow:0 4px 0 var(--navy-d);transition:transform .06s,box-shadow .06s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy-d)}
 .btn.red{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
@@ -81,7 +84,7 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:none;border-color:var(--na
 @media(min-width:760px){.rw.wide{grid-template-columns:repeat(var(--c),1fr)}}
 .chk{display:flex;gap:9px;align-items:flex-start;padding:6px 0;cursor:pointer}
 .chk input{width:19px;height:19px;accent-color:var(--red);flex:none;margin-top:2px}
-.ctl{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;align-items:center}
+.ctl{display:grid;grid-template-columns:180px 1fr;gap:6px 10px;align-items:center}
 .ctl b{font-size:.9rem}
 /* pixel editor */
 .pix{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
@@ -136,6 +139,39 @@ pre.code{background:#0f1c33;color:#e7ecf6;border-radius:10px;padding:10px;font:1
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .play{width:100%;aspect-ratio:4/3.4;border:0;border-radius:12px;background:#000;margin-top:8px}
 .rb{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}.rb td,.rb th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}.rb th{background:var(--soft)}
+/* "why can't I submit?" */
+.hb.why{border-color:#c9a400;color:#7a5d00;background:#fff8d6}
+.hb.why:hover{border-color:#7a5d00}
+@media (prefers-color-scheme: dark){.hb.why{background:#3a2f08;color:#ffd75e;border-color:#7a5d00}}
+.why-big{width:100%;margin-top:8px}
+.dg ul{padding-left:20px;margin-top:4px}.dg li{margin:3px 0}
+.dg .grp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.dg .grp h4{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.dg .grp.ok{border-color:var(--ok)}
+/* step-by-step guides */
+details.how{background:color-mix(in srgb,var(--navy) 6%,var(--card));border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px}
+details.how summary{cursor:pointer;font-weight:800;color:var(--navy)}
+@media (prefers-color-scheme: dark){details.how summary{color:#9cc0ff}}
+details.how ol{padding-left:22px;margin-top:6px;font-size:.93rem}details.how li{margin:4px 0}
+.must{color:var(--red);font-weight:900}
+/* Scratch Academy */
+.sb-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;margin-top:8px}
+.sb-wrap pre.blocks{margin:0;font:12px/1.4 Consolas,Menlo,monospace;color:#16223A;white-space:pre}
+.sa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.sa-card{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:4px}
+.sa-card:hover{border-color:var(--navy)}
+.sa-card .code{font-size:.75rem;font-weight:900;letter-spacing:.06em;color:var(--red)}
+.sa-card.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.sa-lvl{margin-top:22px}
+.sa-lvl h2{display:flex;gap:8px;align-items:center}
+.vocab{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:6px}.vocab td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}.vocab td:first-child{font-weight:800;white-space:nowrap}
+.quiz .q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.quiz .q.right{border-color:var(--ok);background:var(--okbg)}.quiz .q.wrong{border-color:var(--bad);background:var(--badbg)}
+.chiplink{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:2px 9px;font-size:.8rem;font-weight:800;color:var(--ink);margin:2px 3px 0 0;display:inline-block}
+.chiplink.done{border-color:var(--ok);color:var(--ok)}
+.segs{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.segs button{border:none;background:var(--card);padding:7px 12px;font-weight:800;color:var(--muted)}
+.segs button[aria-pressed="true"]{background:var(--navy);color:#fff}
 @media print{.top,.tabs,.side,#sdcStrip,.tools,.btn,.hb{display:none!important}body{background:#fff}.card{box-shadow:none;border:none}}
 </style>
 </head>
@@ -150,7 +186,7 @@ pre.code{background:#0f1c33;color:#e7ecf6;border-radius:10px;padding:10px;font:1
       <div style="flex:1;min-width:260px">
         <div style="font-weight:800;opacity:.85" id="who"></div>
         <h1>Make Your Own Arcade Game</h1>
-        <p>A 9-week unit in MakeCode Arcade: plan it, design every level, build it, test it and let real players try it.</p>
+        <p>A 9-week unit in Scratch or MakeCode Arcade: research it, plan it, design at least five levels, build it, test it and let real players try it.</p>
       </div>
       <div class="prog"><div class="stg" id="stg"></div></div>
     </section>
@@ -162,7 +198,7 @@ pre.code{background:#0f1c33;color:#e7ecf6;border-radius:10px;padding:10px;font:1
 <script>
 (function(){
 "use strict";
-const D = window.GD7, esc = D.esc, words = D.words, $ = id => document.getElementById(id);
+const D = window.GD7, SA = window.SA, esc = D.esc, words = D.words, $ = id => document.getElementById(id);
 const OFF = location.protocol === "file:";
 /* ---------- who is signed in ---------- */
 const G = window.SDC ? SDC.gate() : null;
@@ -174,7 +210,7 @@ const toast = t => { const d = document.createElement("div"); d.className = "toa
 
 /* ---------- storage: this computer + locked online copy (key from the student's Computer Science secret) ---------- */
 const LKEY = ACCT ? "gd7_" + (window.SDC ? SDC.keyOf(ACCT.email, ACCT.name) : ACCT.name) : "gd7_none";
-const blank = () => ({ v:1, u:0, s1:{}, s2:{ levels:[] }, s3:{}, s4:{}, sub:{} });
+const blank = () => ({ v:1, u:0, s1:{}, s2:{ levels:[] }, s3:{}, s4:{}, sub:{}, sa:{} });
 let DB = (() => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(LKEY)) || {}); } catch(e){ return blank(); } })();
 function saveLocal(){ try { localStorage.setItem(LKEY, JSON.stringify(DB)); } catch(e){} }
 let saveT = null;
@@ -234,12 +270,14 @@ function setP(path, v){ const ks = path.split("."); let o = DB; for (let i = 0; 
 /* ---------- tabs ---------- */
 let TAB = "map";
 function tabsHTML(){
-  const t = [["map","🗺 Course map"]].concat(D.STAGES.map(s => [s.key, `${s.icon} ${s.n}. ${s.name}${stageOpen(s.key) ? "" : ' <span class="lk">🔒</span>'}`]), [["tk","🧰 MakeCode toolkit"],["rb","📏 How I'm assessed"]]);
+  const t = [["map","🗺 Course map"]].concat(D.STAGES.map(s => [s.key, `${s.icon} ${s.n}. ${s.name}${stageOpen(s.key) ? "" : ' <span class="lk">🔒</span>'}`]), [["sa",`🐱 Scratch Academy <span class="lk">${saDone()}/${SA.LESSONS.length}</span>`],["tk","🧰 Toolkit"],["rb","📏 How I'm assessed"]]);
   $("tabs").innerHTML = t.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${k === TAB}">${l}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.t));
 }
-function go(t){ TAB = t; tabsHTML(); paint(); window.scrollTo({ top:0, behavior:"smooth" });
-  try { if (window.SDC && SDC.live) SDC.live.where("Game Dev · " + (({ map:"course map", tk:"toolkit", rb:"assessment" })[t] || ("Stage " + t.slice(1) + ": " + D.STAGES[+t.slice(1) - 1].name))); } catch(e){} }
+function go(t){ LESSON = ""; TAB = t; tabsHTML(); paint(); window.scrollTo({ top:0, behavior:"smooth" });
+  try { if (window.SDC && SDC.live) SDC.live.where("Game Dev · " + (({ map:"course map", tk:"toolkit", rb:"assessment", sa:"Scratch Academy" })[t] || ("Stage " + t.slice(1) + ": " + D.STAGES[+t.slice(1) - 1].name))); } catch(e){} }
+function openLesson(id){ LESSON = id; TAB = "sa"; tabsHTML(); paint(); window.scrollTo({ top:0, behavior:"smooth" });
+  try { if (window.SDC && SDC.live) SDC.live.where("Game Dev · Scratch lesson " + id.toUpperCase()); } catch(e){} }
 function heroStages(){
   $("stg").innerHTML = D.STAGES.map(s => { const p = D.percent(s.key, DB), sub = DB.sub[s.key];
     return `<div><b>${s.icon} ${s.name}</b>${stageOpen(s.key) ? (sub ? "Submitted ✓" : p + "% ready") : "🔒 Not open yet"}<div class="bar"><i style="width:${stageOpen(s.key) ? p : 0}%"></i></div></div>`; }).join(""); }
@@ -248,21 +286,35 @@ function paint(){
   const v = $("view");
   if (TAB === "map") v.innerHTML = mapView();
   else if (TAB === "tk") { v.innerHTML = toolkitView(); bindToolkit(); }
+  else if (TAB === "sa") { v.innerHTML = LESSON ? lessonView(LESSON) : academyView(); bindAcademy(); }
   else if (TAB === "rb") v.innerHTML = rubricView();
   else stageView(TAB);
   v.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  v.querySelectorAll("[data-lesson]").forEach(b => b.onclick = () => openLesson(b.dataset.lesson));
+  drawBlocks();
 }
+/* Scratch block pictures (scratchblocks); if it can't load, the text version stays readable */
+function drawBlocks(){ if (!window.scratchblocks) return; const els = document.querySelectorAll("#view pre.blocks:not(.sb-done)"); if (!els.length) return;
+  els.forEach(el => el.classList.add("sb-now"));
+  try { scratchblocks.renderMatching("#view pre.sb-now", { style:"scratch3", languages:["en"], scale:0.72 }); } catch(e){}
+  els.forEach(el => { el.classList.remove("sb-now"); el.classList.add("sb-done"); }); }
+/* which tool is this student building in? (Scratch until they choose) */
+const PLAT = () => D.platform(DB) || "scratch";
+const toolURL = () => PLAT() === "makecode" ? "https://arcade.makecode.com/" : "https://scratch.mit.edu/projects/editor/";
+const toolName = () => PLAT() === "makecode" ? "MakeCode Arcade" : "Scratch";
+const galleryURL = () => PLAT() === "makecode" ? "https://arcade.makecode.com/" : "https://scratch.mit.edu/explore/projects/games/";
 
 /* ---------- course map ---------- */
 function mapView(){
-  let h = `<div class="card"><h2>Your 9-week journey</h2><p class="muted" style="margin-top:4px">Each stage opens when your teacher switches it on. Work through the weeks in order: plan first, then design, then build. Every lesson is 50 minutes.</p>
-    <div class="row" style="margin-top:12px"><a class="btn red" href="https://arcade.makecode.com/" target="_blank" rel="noopener">Open MakeCode Arcade ↗</a><button class="btn ghost" id="spinBtn">🎲 Idea generator</button><button class="btn ghost" data-go="tk">🧰 Toolkit</button></div></div>`;
+  let h = `<div class="card"><h2>Your 9-week journey</h2><p class="muted" style="margin-top:4px">Each stage opens when your teacher switches it on. Work through the weeks in order: research and plan first, then design at least five levels, then build. Every lesson is 50 minutes. Learn Scratch alongside it in the 🐱 Scratch Academy: the lessons for each week are shown on its card.</p>
+    <div class="row" style="margin-top:12px"><a class="btn red" href="${toolURL()}" target="_blank" rel="noopener">Open ${toolName()} ↗</a><button class="btn" data-go="sa">🐱 Scratch Academy (${saDone()}/${SA.LESSONS.length})</button><button class="btn ghost" id="spinBtn">🎲 Idea generator</button><button class="btn ghost" data-go="tk">🧰 Toolkit</button></div></div>`;
   h += `<div class="weeks">` + D.WEEKS.map(w => { const s = D.STAGES[w.s - 1], open = stageOpen(s.key);
     return `<div class="wk${open ? "" : " locked"}"><span class="chip">${s.icon} Stage ${s.n}${open ? "" : " 🔒"}</span><div class="wn">Week ${w.w}${w.opt ? " · optional" : ""}</div><h3>${esc(w.title)}</h3>
       <div class="walt"><b>WALT:</b> ${esc(w.walt)}</div>
       <details><summary>WILF: what I'm looking for</summary><ul>${w.wilf.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
       <details><summary>What we'll do</summary><ol>${w.act.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>
       <details><summary>💡 Hints</summary><ul>${w.hints.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
+      ${saChips(w.sa)}
       ${open ? `<div style="margin-top:10px"><button class="btn sm" data-go="${s.key}">Go to Stage ${s.n} →</button></div>` : ""}</div>`; }).join("") + `</div>`;
   setTimeout(() => { const b = $("spinBtn"); if (b) b.onclick = spinner; }, 0);
   return h;
@@ -298,37 +350,46 @@ function stageView(k){
   const weeks = D.WEEKS.filter(w => w.s === s.n);
   let h = `<div class="layout"><div>`;
   h += `<div class="card intro"><div class="muted small" style="font-weight:800">${esc(s.weeks)} · MYP Criterion ${esc(s.crit)}${TESTER && !(SW.on && SW[k]) ? ' · <span style="color:var(--red)">preview: students can\'t see this yet</span>' : ""}</div><h2>${s.icon} Stage ${s.n}: ${esc(s.name)}</h2><p style="margin-top:6px">${esc(s.intro)}</p>
-    ${weeks.map(w => `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">Week ${w.w}: ${esc(w.title)}</summary><div class="walt"><b>WALT:</b> ${esc(w.walt)}</div><ul style="padding-left:20px;margin-top:6px;font-size:.92rem">${w.wilf.map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="small muted" style="margin-top:6px"><b>Hints:</b> ${w.hints.map(esc).join(" · ")}</div></details>`).join("")}
-    ${k === "s1" ? `<div class="row" style="margin-top:12px"><button class="btn ghost sm" id="spinBtn2">🎲 Idea generator</button><a class="btn ghost sm" href="https://arcade.makecode.com/" target="_blank" rel="noopener">Browse MakeCode games ↗</a></div>` : ""}
-    ${k === "s3" ? `<div class="row" style="margin-top:12px"><a class="btn red sm" href="https://arcade.makecode.com/" target="_blank" rel="noopener">Open MakeCode Arcade ↗</a><button class="btn ghost sm" data-go="tk">🧰 Toolkit</button></div>` : ""}
+    ${weeks.map(w => `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">Week ${w.w}: ${esc(w.title)}</summary><div class="walt"><b>WALT:</b> ${esc(w.walt)}</div><ul style="padding-left:20px;margin-top:6px;font-size:.92rem">${w.wilf.map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="small muted" style="margin-top:6px"><b>Hints:</b> ${w.hints.map(esc).join(" · ")}</div>${saChips(w.sa)}</details>`).join("")}
+    <p class="small muted" style="margin-top:10px">Every task has a <b>📋 How to do this section</b> guide, <b>💡 Hints</b>, and a <b>🤔 Why can't I submit?</b> button that tells you exactly what is missing.</p>
+    ${k === "s1" ? `<div class="row" style="margin-top:12px"><button class="btn ghost sm" id="spinBtn2">🎲 Idea generator</button><a class="btn ghost sm" href="https://scratch.mit.edu/explore/projects/games/" target="_blank" rel="noopener">Browse Scratch games ↗</a><a class="btn ghost sm" href="https://arcade.makecode.com/" target="_blank" rel="noopener">Browse MakeCode games ↗</a></div>` : ""}
+    ${k === "s3" ? `<div class="row" style="margin-top:12px"><a class="btn red sm" href="${toolURL()}" target="_blank" rel="noopener">Open ${toolName()} ↗</a><button class="btn sm" data-go="sa">🐱 Scratch Academy</button><button class="btn ghost sm" data-go="tk">🧰 Toolkit</button></div>` : ""}
     ${DB.sub[k] ? `<div class="notice ok">✅ Submitted on ${new Date(DB.sub[k].at).toLocaleString("en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })}. You can keep improving it and submit again: your teacher sees your latest version.</div>` : ""}</div>`;
   h += `<div class="card" id="form">` + formHTML(k) + `</div>`;
-  if ((k === "s3" || k === "s4") && D.linkOK(DB[k][k === "s3" ? "link" : "finalLink"] || DB.s3.link)) h += playerCard(DB[k][k === "s3" ? "link" : "finalLink"] || DB.s3.link);
+  const gl = (k === "s4" && D.linkOK(DB.s4.finalLink)) ? DB.s4.finalLink : DB.s3.link;
+  if ((k === "s3" || k === "s4") && D.linkOK(gl)) h += playerCard(gl);
   h += `</div><aside class="side"><div class="card" id="side"></div></aside></div>`;
   v.innerHTML = h;
   bindForm(k); refreshSide();
   const sb = $("spinBtn2"); if (sb) sb.onclick = spinner;
   v.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  v.querySelectorAll("[data-lesson]").forEach(b => b.onclick = () => openLesson(b.dataset.lesson));
 }
 function playerCard(link){
-  const id = String(link).trim().replace(/^https:\/\/(arcade\.)?makecode\.com\//i, "").replace(/[?#].*$/, "");
+  const kind = D.linkKind(link), L = String(link).trim();
+  if (kind === "scratch"){ const id = (L.match(/projects\/(\d+)/) || [])[1];
+    return `<div class="card"><h3>▶ Play your game</h3><p class="muted small">This plays the last version you shared. If it says the project isn't available, click Share in Scratch first.</p>
+      <iframe class="play" src="https://scratch.mit.edu/projects/${encodeURIComponent(id)}/embed" title="My Scratch game" allowtransparency="true" allowfullscreen loading="lazy"></iframe></div>`; }
+  if (kind === "onedrive") return `<div class="card"><h3>▶ Your game file</h3><p class="muted small">Your game is saved on OneDrive. Your teacher opens the .sb3 file in Scratch (File → Load from your computer).</p><a class="btn sm" href="${esc(L)}" target="_blank" rel="noopener">Open the OneDrive link ↗</a></div>`;
+  const id = L.replace(/^https:\/\/(arcade\.)?makecode\.com\//i, "").replace(/[?#].*$/, "");
   return `<div class="card"><h3>▶ Play your game</h3><p class="muted small">This plays the last version you shared. Share again in MakeCode after big changes.</p>
     <iframe class="play" sandbox="allow-scripts allow-same-origin" src="https://arcade.makecode.com/---run?id=${encodeURIComponent(id)}" title="My MakeCode game" loading="lazy"></iframe></div>`;
 }
-function tools(label, hint, ex){ return (hint || ex) ? `<span class="tools">${hint ? `<button type="button" class="hb" data-hint="${esc(label)}">💡 Hint</button>` : ""}${ex ? `<button type="button" class="hb" data-ex="${esc(label)}">📖 Example</button>` : ""}</span>` : ""; }
+function tools(label, hint, ex, why){ return `<span class="tools">${hint ? `<button type="button" class="hb" data-hint="${esc(label)}">💡 Hint</button>` : ""}${ex ? `<button type="button" class="hb" data-ex="${esc(label)}">📖 Example</button>` : ""}${why ? `<button type="button" class="hb why" data-why="${esc(why)}" title="Think you've finished this task but can't submit? Find out exactly why.">🤔 Why can't I submit?</button>` : ""}</span>`; }
+function howHTML(f){ return f.how ? `<details class="how"><summary>📋 How to do this section, step by step</summary><ol>${f.how.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>` : ""; }
 const HINTS = {};
 function wcHTML(v, min){ if (!min) return ""; const w = words(v); return `<div class="wc${w >= min ? " ok" : ""}">${w} / ${min} words${w >= min ? " ✓" : ""}</div>`; }
 function formHTML(k){
   let h = ""; const d = DB[k];
   D.F[k].forEach(f => {
-    if (f.sec){ h += `<div class="sec"><h3>${esc(f.sec)}${f.crit ? `<span class="crit">Criterion ${f.crit}</span>` : ""}</h3>${f.note ? `<p class="muted small" style="margin-top:3px">${esc(f.note)}</p>` : ""}</div>`; return; }
+    if (f.sec){ h += `<div class="sec"><h3>${esc(f.sec)}${f.crit ? `<span class="crit">Criterion ${f.crit}</span>` : ""}</h3>${f.note ? `<p class="muted small" style="margin-top:3px">${esc(f.note)}</p>` : ""}${howHTML(f)}</div>`; return; }
     const p = k + "." + f.id; HINTS[f.label] = { h:f.hint, ex:f.ex };
-    h += `<div class="fld" data-f="${f.id}" id="f_${f.id}"><div class="lab"><span>${esc(f.label)}${f.opt ? ' <span class="muted small">(optional)</span>' : ""}</span>${tools(f.label, f.hint, f.ex)}</div>`;
+    h += `<div class="fld" data-f="${f.id}" id="f_${f.id}"><div class="lab"><span>${esc(f.label)}${f.opt ? ' <span class="muted small">(optional)</span>' : ""}</span>${tools(f.label, f.hint, f.ex, f.type === "levels" ? "" : f.id)}</div>${f.type === "levels" ? "" : howHTML(f)}`;
     if (f.type === "text") h += `<input class="t" data-p="${p}" data-min="${f.min || 0}" value="${esc(d[f.id] || "")}" placeholder="${esc(f.ph || "")}">`;
     else if (f.type === "area") h += `<textarea class="t" rows="${f.rows || 3}" data-p="${p}" data-min="${f.min || 0}">${esc(d[f.id] || "")}</textarea>${wcHTML(d[f.id], f.min)}`;
     else if (f.type === "select") h += `<select class="t" data-p="${p}"><option value="">Choose…</option>${f.options.map(o => `<option${d[f.id] === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-    else if (f.type === "link") h += `<input class="t" data-p="${p}" value="${esc(d[f.id] || "")}" placeholder="https://makecode.com/_xxxxxxx"><div class="wc" data-linkok>${d[f.id] ? (D.linkOK(d[f.id]) ? "✓ MakeCode link" : "This doesn't look like a MakeCode share link yet") : "Share → Share Project → Copy"}</div>`;
-    else if (f.type === "checks") h += f.options.map(o => `<label class="chk"><input type="checkbox" data-chk="${p}" value="${esc(o)}"${(d[f.id] || []).indexOf(o) >= 0 ? " checked" : ""}><span>${esc(o)}</span></label>`).join("") + `<div class="wc">Tick at least ${f.minChecks}</div>`;
+    else if (f.type === "link") h += `<input class="t" data-p="${p}" value="${esc(d[f.id] || "")}" placeholder="${PLAT() === "makecode" ? "https://makecode.com/_xxxxxxx" : "https://scratch.mit.edu/projects/123456789"}"><div class="wc" data-linkok>${linkMsg(d[f.id])}</div>`;
+    else if (f.type === "checks") h += f.options.map((o, i) => `<label class="chk"><input type="checkbox" data-chk="${p}" value="${esc(o)}"${(d[f.id] || []).indexOf(o) >= 0 ? " checked" : ""}><span>${(f.must || []).indexOf(i) >= 0 ? '<span class="must" title="Must be ticked">★</span> ' : ""}${esc(o)}</span></label>`).join("") + `<div class="wc">Tick at least ${f.minChecks}${f.must ? " (including every ★)" : ""}</div>`;
     else if (f.type === "controls"){ const c = d[f.id] || {}; h += `<div class="ctl">${D.BUTTONS.map(b => `<b>${b[1]}</b><input class="t" data-p="${p}.${b[0]}" value="${esc(c[b[0]] || "")}" placeholder="${b[0] === "a" || b[0] === "b" ? "e.g. jump / shoot / dash, or not used" : "e.g. move " + b[0]}">`).join("")}</div>`; }
     else if (f.type === "rows") h += rowsHTML(p, f, d[f.id] || []);
     else if (f.type === "pixel") h += pixelEd(p, d[f.id]);
@@ -336,7 +397,7 @@ function formHTML(k){
     else if (f.type === "criteria") h += critHTML();
     h += `</div>`;
   });
-  return h + `<div class="row" style="margin-top:20px"><button class="btn red" id="submitBtn2">📤 Submit Stage ${k.slice(1)} to my teacher</button><button class="btn" id="dlWorkBtn" title="Every stage you have worked on, in one Word document. Examples and hints are not included.">📄 Download all my work (Word)</button><button class="btn ghost" id="printBtn">🖨 Print / save as PDF</button></div>`;
+  return h + `<div class="row" style="margin-top:20px"><button class="btn red" id="submitBtn2">📤 Submit Stage ${k.slice(1)} to my teacher</button><button class="btn ghost" data-whystage="1">🤔 I think I've finished: why can't I submit?</button><button class="btn" id="dlWorkBtn" title="Every stage you have worked on, in one Word document. Examples and hints are not included.">📄 Download all my work (Word)</button><button class="btn ghost" id="printBtn">🖨 Print / save as PDF</button></div>`;
 }
 function rowsHTML(p, f, rows){
   const n = Math.max(f.minRows || 1, rows.length);
@@ -362,8 +423,8 @@ function pixelEd(p, s){ s = String(s || "").padEnd(256, "0").slice(0, 256);
   let g = `<div class="pgrid" data-pix="${p}">`; for (let i = 0; i < 256; i++){ const v = parseInt(s[i], 16) || 0; g += `<i data-i="${i}" style="background:${v ? D.PALETTE[v] : "transparent"}"></i>`; } g += `</div>`;
   const pal = `<div><div class="pal">${D.PALETTE.map((c, i) => `<button type="button" data-pen="${i}" title="${D.PAL_NAMES[i]}" aria-pressed="${i === PEN}" style="background:${i ? c : "repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/10px 10px"}"></button>`).join("")}</div>
     <p class="small muted" style="margin-top:6px;max-width:150px">Pick a colour, then click or drag. "Clear" is the eraser.</p>
-    <div style="display:grid;gap:6px;margin-top:6px"><button type="button" class="btn ghost sm" data-pclear="${p}">🗑 Clear all</button><button type="button" class="btn ghost sm" data-pcopy="${p}">📋 Copy for MakeCode</button></div></div>`;
-  return `<div class="pix">${g}${pal}<div style="font-size:.85rem;max-width:240px" class="muted">In MakeCode: switch to <b>JavaScript</b>, then paste over the <code>img\`…\`</code> part of your sprite. Or redraw it in the Blocks image editor using the same colours.</div></div><div class="wc" data-pixn="${p}"></div>`;
+    <div style="display:grid;gap:6px;margin-top:6px"><button type="button" class="btn ghost sm" data-pclear="${p}">🗑 Clear all</button><button type="button" class="btn ghost sm" data-ppng="${p}">⬇ Download PNG for Scratch</button><button type="button" class="btn ghost sm" data-pcopy="${p}">📋 Copy for MakeCode</button></div></div>`;
+  return `<div class="pix">${g}${pal}<div style="font-size:.85rem;max-width:250px" class="muted"><b>Scratch:</b> press ⬇ Download PNG, then in Scratch hover over the cat icon (bottom right) → <b>Upload Sprite</b>, or in the Costumes tab → <b>Upload Costume</b>.<br><br><b>MakeCode:</b> press 📋 Copy, switch to <b>JavaScript</b>, then paste over the <code>img\`…\`</code> part of your sprite.</div></div><div class="wc" data-pixn="${p}"></div>`;
 }
 function bindPixel(root){
   root.querySelectorAll(".pal [data-pen]").forEach(b => b.onclick = () => { PEN = +b.dataset.pen; root.querySelectorAll(".pal [data-pen]").forEach(x => x.setAttribute("aria-pressed", +x.dataset.pen === PEN)); });
@@ -373,6 +434,8 @@ function bindPixel(root){
     gr.addEventListener("pointermove", e => { if (down) paintAt(document.elementFromPoint(e.clientX, e.clientY)); });
     gr.addEventListener("pointerup", () => { down = false; }); gr.addEventListener("pointercancel", () => { down = false; }); pixN(root, p); });
   root.querySelectorAll("[data-pclear]").forEach(b => b.onclick = () => { if (!confirm("Clear this drawing?")) return; setP(b.dataset.pclear, ""); changed(); stageView(TAB); });
+  root.querySelectorAll("[data-ppng]").forEach(b => b.onclick = () => { const src = pixelPNG(getP(b.dataset.ppng)); if (!src){ toast("Draw your sprite first."); return; }
+    const a = document.createElement("a"); a.href = src; a.download = ((DB.s1.title || "my-game") + " " + (b.dataset.ppng.endsWith("2") ? "sprite 2" : "hero")).replace(/[^\w -]+/g, "").trim() + ".png"; document.body.appendChild(a); a.click(); a.remove(); toast("Downloaded. In Scratch: Upload Sprite or Upload Costume."); });
   root.querySelectorAll("[data-pcopy]").forEach(b => b.onclick = async () => { const t = D.imgLiteral(getP(b.dataset.pcopy)); try { await navigator.clipboard.writeText(t); toast("Copied! Paste it into MakeCode (JavaScript view)."); } catch(e){ modal(`<h3>Copy this into MakeCode</h3><textarea class="t" rows="18" style="font-family:monospace">${esc(t)}</textarea>`); } });
 }
 function pixN(root, p){ const el = root.querySelector(`[data-pixn="${p}"]`); if (el){ const n = String(getP(p) || "").split("").filter(c => c !== "0").length; el.textContent = n + " pixels coloured"; el.classList.toggle("ok", n >= 20); } }
@@ -382,14 +445,14 @@ let TILEPEN = "W";
 function levelsHTML(){
   const n = D.levelCount(DB), lv = DB.s2.levels || [], total = Math.max(n, lv.length); if (LV >= total) LV = 0;
   const ck = D.checks("s2", DB).filter(c => c.lv != null);
-  let h = `<div class="notice small">Your Stage 1 plan says <b>${n} levels</b>. Design each one: click a level below. ${total < 5 ? "You can add a bonus or boss level too." : ""}</div>
+  let h = `<div class="notice small">Your Stage 1 plan says <b>${n} levels</b> (the minimum is ${D.MIN_LEVELS}). Design each one: click a level below. Level 1 teaches the controls; your last level is the final challenge. ${total < D.MAX_LEVELS ? "You can add a bonus or boss level too." : ""}</div>
     <div class="lvltabs">${Array.from({ length:total }, (_, i) => `<button type="button" data-lv="${i}" aria-pressed="${i === LV}">${ck[i] && ck[i].ok ? '<span class="ok">✓</span> ' : ""}Level ${i + 1}${lv[i] && lv[i].name ? ": " + esc(lv[i].name).slice(0, 18) : ""}</button>`).join("")}
-    ${total < 5 ? `<button type="button" data-lvadd="1">＋ Add a level</button>` : ""}</div>`;
+    ${total < D.MAX_LEVELS ? `<button type="button" data-lvadd="1">＋ Add a level</button>` : ""}</div>`;
   const L = lv[LV] || {}, p = "s2.levels." + LV;
-  h += `<div class="lvl"><div class="row" style="justify-content:space-between"><h3>Level ${LV + 1}</h3><button type="button" class="hb" data-lvex="1">📖 Example level</button></div>`;
+  h += `<div class="lvl"><div class="row" style="justify-content:space-between"><h3>Level ${LV + 1}</h3><span class="tools"><button type="button" class="hb" data-lvex="1">📖 Example level</button><button type="button" class="hb why" data-whylv="${LV}">🤔 Why isn't Level ${LV + 1} complete?</button></span></div>`;
   D.LEVEL_FIELDS.forEach(f => {
     const hint = D.LEVEL_HINTS[f.id]; if (hint) HINTS["L:" + f.label] = { h:hint };
-    h += `<div class="fld"><div class="lab"><span>${esc(f.label)}</span>${hint ? `<span class="tools"><button type="button" class="hb" data-hint="L:${esc(f.label)}">💡 Hint</button></span>` : ""}</div>`;
+    h += `<div class="fld"><div class="lab"><span>${esc(f.label)}</span><span class="tools">${hint ? `<button type="button" class="hb" data-hint="L:${esc(f.label)}">💡 Hint</button>` : ""}<button type="button" class="hb why" data-whylv="${LV}" data-whyf="${f.id}" title="Think you've finished this but it isn't ticked? Find out why.">🤔 Why not done?</button></span></div>`;
     if (f.type === "text") h += `<input class="t" data-p="${p}.${f.id}" value="${esc(L[f.id] || "")}" placeholder="${esc(f.ph || "")}">`;
     else if (f.type === "area") h += `<textarea class="t" rows="${f.rows || 2}" data-p="${p}.${f.id}" data-min="${f.min || 0}">${esc(L[f.id] || "")}</textarea>${wcHTML(L[f.id], f.min)}`;
     else if (f.type === "select") h += `<select class="t" data-p="${p}.${f.id}"><option value="">Choose…</option>${f.options.map(o => `<option${L[f.id] === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
@@ -399,7 +462,7 @@ function levelsHTML(){
   return h + `</div>`;
 }
 function mapEd(p, m){
-  if (!m || !m.d){ return `<div class="notice">Choose a size for this level's map. Each square is one 16 × 16 MakeCode tile; the screen shows about 10 × 7 tiles at once.</div><div class="row">${D.MAP_SIZES.map(s => `<button type="button" class="btn ghost sm" data-mapnew="${p}" data-w="${s[0]}" data-h="${s[1]}">${esc(s[2])}</button>`).join("")}</div>`; }
+  if (!m || !m.d){ return `<div class="notice">Choose a size for this level's map. <b>Scratch:</b> 16 × 12 squares is exactly one Stage (each square is 30 × 30 pixels), so one screen per level is easiest. <b>MakeCode:</b> each square is one 16 × 16 tile and the screen shows about 10 × 7 tiles at once.</div><div class="row">${D.MAP_SIZES.map(s => `<button type="button" class="btn ghost sm" data-mapnew="${p}" data-w="${s[0]}" data-h="${s[1]}">${esc(s[2])}</button>`).join("")}</div>`; }
   let g = `<div class="mapwrap"><div class="mgrid" data-map="${p}" style="grid-template-columns:repeat(${m.w},24px)">`;
   for (let i = 0; i < m.w * m.h; i++){ const t = D.TILE[m.d[i]] || D.TILE["."]; g += `<i data-i="${i}" style="background:${t.c}">${t.e}</i>`; }
   g += `</div></div>`;
@@ -428,7 +491,7 @@ function bindForm(k){
   root.addEventListener("input", e => { const t = e.target, p = t.dataset && t.dataset.p; if (!p) return;
     if (t.type === "radio"){ if (t.checked) setP(p, t.value); } else setP(p, t.value);
     const min = +t.dataset.min; if (min){ let wc = t.nextElementSibling; if (wc && wc.classList.contains("wc")){ const w = words(t.value); wc.className = "wc" + (w >= min ? " ok" : ""); wc.textContent = `${w} / ${min} words${w >= min ? " ✓" : ""}`; } }
-    if (t.closest("[data-f]") && t.parentElement.querySelector("[data-linkok]")){ const el = t.parentElement.querySelector("[data-linkok]"); el.textContent = D.linkOK(t.value) ? "✓ MakeCode link" : "This doesn't look like a MakeCode share link yet"; }
+    if (t.closest("[data-f]") && t.parentElement.querySelector("[data-linkok]")){ const el = t.parentElement.querySelector("[data-linkok]"); el.textContent = linkMsg(t.value); }
     changed(); });
   root.addEventListener("change", e => { const t = e.target;
     if (t.dataset && t.dataset.chk){ const p = t.dataset.chk, a = (getP(p) || []).filter(x => x !== t.value); if (t.checked) a.push(t.value); setP(p, a); changed(); }
@@ -440,6 +503,9 @@ function bindForm(k){
   root.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { LV = +b.dataset.lv; stageView(TAB); document.querySelector(".lvltabs").scrollIntoView({ block:"start" }); });
   root.querySelectorAll("[data-lvadd]").forEach(b => b.onclick = () => { const a = DB.s2.levels = DB.s2.levels || []; const n = Math.max(D.levelCount(DB), a.length); while (a.length < n) a.push({}); a.push({}); LV = a.length - 1; changed(); stageView(TAB); });
   root.querySelectorAll("[data-lvex]").forEach(b => b.onclick = () => modal(`<h3>📖 Example level</h3><div class="notice ok" style="white-space:pre-wrap">${esc(D.LEVEL_EX)}</div><p class="small muted">From the example game Coral Quest. Your levels should be this detailed.</p>`));
+  root.querySelectorAll("[data-why]").forEach(b => b.onclick = () => whyField(k, b.dataset.why));
+  root.querySelectorAll("[data-whylv]").forEach(b => b.onclick = () => whyField(k, "levels", +b.dataset.whylv, b.dataset.whyf || ""));
+  root.querySelectorAll("[data-whystage]").forEach(b => b.onclick = () => whyStage(k));
   bindPixel(root); bindMaps(root);
   $("submitBtn2").onclick = () => submit(k);
   $("printBtn").onclick = () => printStage(k);
@@ -481,7 +547,7 @@ async function downloadMyWork(btn){
   const blocks = [];
   D.STAGES.forEach(s => { const b = stageBlocks(s.key); if (b.length) blocks.push({ k:"h1", t:"Stage " + s.n + ": " + s.name }, ...b); });
   if (!blocks.length){ toast("There is no work to download yet. Start Stage 1 first."); return; }
-  const R = { year:"Grade 7 Computer Science · Game Development · All my work", title:txt(DB.s1.title) || "My game", name:ACCT.name, teacher:ACCT.teacher || "", unit:"MakeCode Arcade game project. Examples and hints are not included.", blocks };
+  const R = { year:"Grade 7 Computer Science · Game Development · All my work", title:txt(DB.s1.title) || "My game", name:ACCT.name, teacher:ACCT.teacher || "", unit:(DB.s1.platform || "Scratch or MakeCode Arcade") + " game project. Examples and hints are not included.", blocks };
   const t0 = btn.textContent; btn.disabled = true; btn.textContent = "Making your Word document…";
   try { WorkDocx.save(await WorkDocx.build(R), WorkDocx.fileName(ACCT.name + " - Game Development - My work") + ".docx"); toast("Downloaded. Examples and hints are not included."); }
   catch(e){ toast("The Word document could not be made: " + e.message); }
@@ -495,21 +561,23 @@ function refreshSide(){
   side.innerHTML = `<div class="muted small" style="font-weight:800">READY TO SUBMIT?</div><div class="pct">${pct}%</div><div class="bar" style="background:var(--soft)"><i style="width:${pct}%;background:var(--red)"></i></div>
     <ul class="ck" style="margin-top:10px">${c.map(x => `<li class="go" data-jump="${x.id}"${x.lv != null ? ` data-jlv="${x.lv}"` : ""}><span class="i">${x.ok ? "✅" : "⬜"}</span><span>${esc(x.label)}${x.info ? `<small>${esc(x.info)}</small>` : ""}</span></li>`).join("")}</ul>
     <button class="btn red" id="submitBtn" style="width:100%;margin-top:12px" ${all ? "" : "disabled"}>📤 Submit Stage ${k.slice(1)}</button>
-    <p class="small muted" style="margin-top:6px">${all ? "Everything is complete. Submit to send it to your teacher." : "Submit unlocks when every item is ticked. Click an item to jump to it."}</p>`;
+    ${all ? "" : `<button class="btn ghost why-big" id="whySide">🤔 I think I've finished: why can't I submit?</button>`}
+    <p class="small muted" style="margin-top:6px">${all ? "Everything is complete. Submit to send it to your teacher." : "Submit unlocks when every item is ticked. Click an item to jump to it, or press 🤔 to see exactly what is missing."}</p>`;
   $("submitBtn").onclick = () => submit(k);
+  const ws = $("whySide"); if (ws) ws.onclick = () => whyStage(k);
   side.querySelectorAll("[data-jump]").forEach(li => li.onclick = () => { if (li.dataset.jlv != null && +li.dataset.jlv !== LV){ LV = +li.dataset.jlv; stageView(TAB); } const el = $("f_" + li.dataset.jump); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); });
   const sb2 = $("submitBtn2"); if (sb2) sb2.disabled = !all;
   heroStages();
 }
 function submit(k){
-  const c = D.checks(k, DB); if (c.some(x => !x.ok)){ toast("Finish every item in the checklist first."); return; }
+  const c = D.checks(k, DB); if (c.some(x => !x.ok)){ whyStage(k); return; }
   const s = D.STAGES.find(x => x.key === k);
   modal(`<h2>📤 Submit Stage ${s.n}: ${esc(s.name)}?</h2><p style="margin-top:6px">Your teacher will see everything in this stage. You can keep improving and submit again later.</p>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="own"> <span>This is my own work. Anything I reused (gallery images or code) is credited.</span></label>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="own"> <span>This is my own work. Anything I reused or remixed (images, sounds or code) is credited.</span></label>
     <div class="row" style="margin-top:12px"><button class="btn red" id="goSub" disabled>Submit</button></div>`, (m, close) => {
     m.querySelector("#own").onchange = e => m.querySelector("#goSub").disabled = !e.target.checked;
     m.querySelector("#goSub").onclick = () => {
-      const first = !DB.sub[k], ctx = { levelCount: DB.s1.levelCount || "3", criteria: D.critList(DB), title: DB.s1.title || "" };
+      const first = !DB.sub[k], ctx = { levelCount: DB.s1.levelCount || String(D.MIN_LEVELS), criteria: D.critList(DB), title: DB.s1.title || "", platform: DB.s1.platform || "", sa: Object.keys((DB.sa || {}).done || {}) };
       let data = JSON.parse(JSON.stringify(DB[k]));
       let payload = { stage:s.n, key:k, pct:100, data, ctx };
       if (JSON.stringify(payload).length > 45000 && data.diary){ data.diary = data.diary.slice(-10); payload = { stage:s.n, key:k, pct:100, data, ctx }; }
@@ -529,19 +597,137 @@ function printStage(k){
   w.document.close(); setTimeout(() => w.print(), 400);
 }
 
-/* ---------- toolkit ---------- */
-let TKF = "all", TKQ = "";
+/* ---------- share link message ---------- */
+function linkMsg(v){ const k = D.linkKind(v);
+  if (!String(v || "").trim()) return PLAT() === "makecode" ? "MakeCode: Share → Share Project → Copy" : "Scratch: click Share, then copy the address (scratch.mit.edu/projects/…)";
+  return k === "scratch" ? "✓ Scratch project link" : k === "makecode" ? "✓ MakeCode link" : k === "onedrive" ? "✓ OneDrive link (your teacher opens the .sb3 file in Scratch)" : "This doesn't look like a share link yet. Press 🤔 Why can't I submit? to see how to fix it."; }
+
+/* ---------- spelling advice: loaded only when a 🤔 button is pressed, and it NEVER stops a submit ---------- */
+let DICT = null, DICTP = null;
+const GAMEWORDS = new Set(("scratch makecode sprite sprites tilemap tilemaps backdrop backdrops playtest playtested playtester playtesters playtesting gameplay platformer platformers powerup powerups npc npcs hp xp wasd sdg sdgs ui ux arcade checkpoint checkpoints respawn respawns spawn spawns spawning spawned minigame jetpack pixel pixels pixelated onedrive glitch glitches emoji emojis youtube roblox minecraft fortnite pokemon broadcast broadcasts broadcasted clone clones cloned costume costumes tileset dpad lvl lvls hitbox hitboxes speedrun cutscene cutscenes multiplayer hud").split(" "));
+function loadDict(){ if (DICT || OFF) return Promise.resolve(DICT); if (DICTP) return DICTP;
+  DICTP = fetch("/sisd-design-and-computing/words-en.txt", { cache:"force-cache" }).then(r => r.ok ? r.text() : "").then(t => {
+    if (t){ DICT = new Set(t.split(/\r?\n/).map(w => w.trim().toLowerCase()).filter(Boolean)); D.setSpell(spellCheck); } return DICT; }).catch(() => null);
+  return DICTP; }
+function known(w){ if (DICT.has(w) || GAMEWORDS.has(w)) return true;
+  const v = [w.replace(/['’]s$/, ""), w.replace(/our/g, "or"), w.replace(/is(e|ed|es|ing|ation|ations|er|ers)$/, "iz$1"), w.replace(/yse(s|d)?$/, "yze$1"), w.replace(/tre(s)?$/, "ter$1"),
+    w.replace(/ll(ed|ing|er|ers)$/, "l$1"), w.replace(/ogue(s)?$/, "og$1"), w.replace(/ence$/, "ense"), w.replace(/s$/, ""), w.replace(/es$/, ""), w.replace(/ies$/, "y"), w.replace(/ing$/, ""), w.replace(/ed$/, "")];
+  return v.some(x => x && x !== w && (DICT.has(x) || GAMEWORDS.has(x))); }
+function spellCheck(t){ if (!DICT) return []; const out = [];
+  (String(t).match(/[A-Za-z'’]+/g) || []).forEach(w => { if (w.length < 3 || /[A-Z]/.test(w)) return;
+    const l = w.toLowerCase().replace(/^['’]+|['’]+$/g, ""); if (l.length < 3) return; if (!known(l) && out.indexOf(w) < 0) out.push(w); });
+  return out; }
+
+/* ---------- 🤔 "Why can't I submit?" pop-ups ---------- */
+function diagHTML(d){
+  let h = "";
+  if (d.ok) h += `<div class="notice ok">✅ This task is complete. Nothing here is stopping you from submitting.</div>`;
+  else h += `<div class="notice bad"><b>What's stopping you:</b><ul>${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`;
+  if (!d.ok && d.tips && d.tips.length) h += `<div class="notice"><b>💡 Ideas for what to write:</b><ul>${d.tips.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`;
+  if (d.advice && d.advice.length) h += `<div class="notice warn"><b>✏ Advice to make it even better</b> <span class="small">(advice never stops you submitting: spelling and grammar mistakes are fine)</span><ul>${d.advice.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`;
+  return h;
+}
+function whyModal(title, build){
+  modal(`<div class="dg"><h2>🤔 ${esc(title)}</h2><div id="dgBody"><p class="muted" style="margin-top:8px">Checking your work…</p></div></div>`, async (m, close) => {
+    await Promise.race([loadDict(), new Promise(r => setTimeout(r, 4000))]);
+    m.querySelector("#dgBody").innerHTML = build();
+    m.querySelectorAll("[data-jumpto]").forEach(b => b.onclick = () => { close(); jumpTo(b.dataset.jumpto, b.dataset.jlv); });
+    m.querySelectorAll("[data-dgstage]").forEach(b => b.onclick = () => { close(); whyStage(b.dataset.dgstage); });
+  });
+}
+function jumpTo(id, lv){ if (lv != null && lv !== "" && +lv !== LV){ LV = +lv; stageView(TAB); }
+  const el = $("f_" + id); if (el){ el.scrollIntoView({ behavior:"smooth", block:"start" }); el.style.outline = "3px solid var(--gold)"; setTimeout(() => el.style.outline = "", 2500); } }
+function whyField(k, id, lv, lf){
+  whyModal("Why can't I submit this yet?", () => {
+    const d = D.diagnose(k, DB, id, lv, lf); if (!d) return "<p>Nothing to check here.</p>";
+    const rest = D.checks(k, DB).filter(c => !c.ok).length;
+    return `<h3 style="margin-top:8px">${esc(d.label)}</h3>` + diagHTML(d) +
+      `<p class="small" style="margin-top:8px">${rest ? `In the whole of Stage ${k.slice(1)}, ${rest} checklist item${rest === 1 ? " is" : "s are"} not complete yet.` : `Every item in Stage ${k.slice(1)} is complete: you can submit!`}</p>` +
+      (rest ? `<div class="row" style="margin-top:8px"><button class="btn ghost sm" data-dgstage="${k}">See everything stopping Stage ${k.slice(1)}</button></div>` : ""); });
+}
+function whyStage(k){
+  const s = D.STAGES.find(x => x.key === k);
+  whyModal(`Why can't I submit Stage ${s.n} yet?`, () => {
+    const all = D.diagnoseStage(k, DB), bad = all.filter(d => !d.ok), adv = all.filter(d => d.ok && d.advice && d.advice.length);
+    let h = `<p style="margin-top:6px"><b>${all.length - bad.length} of ${all.length}</b> tasks are complete.</p>`;
+    if (!bad.length) h += `<div class="notice ok">✅ Everything is complete. Press <b>📤 Submit Stage ${s.n}</b> to send it to your teacher.</div>`;
+    else h += `<p class="small muted">Fix these and Submit will unlock. Spelling and grammar never stop you submitting.</p>` +
+      bad.map(d => `<div class="grp"><h4><span>❌ ${esc(d.label)}</span><button class="btn ghost sm" data-jumpto="${esc(d.id)}"${d.lv != null ? ` data-jlv="${d.lv}"` : ""}>Go there →</button></h4><ul>${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>${d.advice && d.advice.length ? `<details><summary class="small">✏ Advice (won't stop you)</summary><ul class="small">${d.advice.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}</div>`).join("");
+    if (adv.length) h += `<details style="margin-top:10px"><summary><b>✏ Advice for tasks that are already complete (${adv.length})</b></summary>${adv.map(d => `<div class="grp ok"><h4><span>✅ ${esc(d.label)}</span></h4><ul class="small">${d.advice.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`).join("")}</details>`;
+    return h; });
+}
+
+/* ---------- 🐱 Scratch Academy ---------- */
+let LESSON = "";
+const saDone = () => Object.keys((DB.sa || {}).done || {}).filter(id => SA.BYID[id]).length;
+function saChips(ids){ if (!ids || !ids.length) return ""; const d = (DB.sa || {}).done || {};
+  return `<div style="margin-top:8px"><div class="small" style="font-weight:800">🐱 Scratch lessons for this week:</div>${ids.map(id => { const l = SA.BYID[id]; return l ? `<button type="button" class="chiplink${d[id] ? " done" : ""}" data-lesson="${id}">${d[id] ? "✅" : l.icon} ${id.toUpperCase()} ${esc(l.title)}</button>` : ""; }).join("")}</div>`; }
+function academyView(){
+  const d = (DB.sa || {}).done || {}, n = saDone(), N = SA.LESSONS.length, next = SA.ORDER.find(id => !d[id]);
+  let h = `<div class="card"><h2>🐱 Scratch Academy: from beginner to advanced</h2>
+    <p class="muted" style="margin-top:4px">${N} lessons that teach everything you need to build a game of at least five levels in Scratch. Every lesson has: what you'll learn, why it matters for your game, the real blocks, a step-by-step task, a challenge and a 3-question check. A lesson is ticked ✅ when you get all three questions right. Work in order: the course map shows which lessons go with each week.</p>
+    <div class="row" style="margin-top:12px"><div style="flex:1;min-width:200px"><b>${n} of ${N} lessons complete</b><div class="bar" style="background:var(--soft)"><i style="width:${Math.round(n / N * 100)}%;background:var(--red)"></i></div></div>
+    ${next ? `<button class="btn red" data-lesson="${next}">${n ? "Continue" : "Start"}: ${next.toUpperCase()} ${esc(SA.BYID[next].title)} →</button>` : `<span class="notice ok" style="margin:0">🎉 You've completed every lesson!</span>`}
+    <a class="btn ghost" href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener">Open Scratch ↗</a></div>
+    ${D.platform(DB) === "makecode" ? `<div class="notice small">You chose MakeCode Arcade. These lessons still teach the same ideas (variables, events, loops, levels): use the 🧰 Toolkit for the MakeCode blocks.</div>` : ""}</div>`;
+  SA.LEVELS.forEach(L => { const ls = SA.ORDER.map(id => SA.BYID[id]).filter(l => l.lvl === L.k);
+    h += `<div class="sa-lvl"><h2>${L.icon} ${esc(L.k)} <span class="muted small" style="font-weight:400">${ls.filter(l => d[l.id]).length}/${ls.length} done</span></h2><p class="muted small" style="margin-top:2px">${esc(L.blurb)}</p><div class="sa-grid">` +
+      ls.map(l => { const wk = D.WEEKS.filter(w => (w.sa || []).indexOf(l.id) >= 0).map(w => w.w);
+        return `<button type="button" class="sa-card${d[l.id] ? " done" : ""}" data-lesson="${l.id}"><span class="code">${l.id.toUpperCase()}${wk.length ? " · WEEK " + wk.join(", ") : " · EXTENSION"}</span><b>${l.icon} ${esc(l.title)}</b><span class="small muted">${esc(l.learn)}</span><span class="small" style="margin-top:6px;font-weight:800">${d[l.id] ? "✅ Complete" : "▶ Start lesson"}</span></button>`; }).join("") + `</div></div>`; });
+  return h;
+}
+function lessonView(id){
+  const l = SA.BYID[id]; if (!l){ LESSON = ""; return academyView(); }
+  const i = SA.ORDER.indexOf(id), prev = SA.ORDER[i - 1], next = SA.ORDER[i + 1], done = ((DB.sa || {}).done || {})[id];
+  return `<div class="card"><div class="row"><button class="btn ghost sm" id="saBack">← All lessons</button><span class="muted small" style="font-weight:800">${esc(l.lvl.toUpperCase())} · LESSON ${i + 1} OF ${SA.ORDER.length} · ${id.toUpperCase()}</span>${done ? `<span class="chiplink done">✅ Complete</span>` : ""}</div>
+    <h2 style="margin-top:10px">${l.icon} ${esc(l.title)}</h2>
+    <div class="walt"><b>I will learn:</b> ${esc(l.learn)}</div>
+    <div class="notice"><b>🎮 Why this matters for my game:</b> ${esc(l.game)}</div>
+    <h3 style="margin-top:16px">📖 Learn it</h3>${l.explain.map(p => `<p style="margin-top:6px">${esc(p)}</p>`).join("")}
+    <h3 style="margin-top:16px">🔑 Key words</h3><table class="vocab">${l.vocab.map(v => `<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join("")}</table>
+    <h3 style="margin-top:16px">🧱 The blocks</h3><p class="small muted">Find each block by its colour in the palette on the left of Scratch. Make the orange variables and lists first (Variables → Make a Variable). Words in white boxes are things you type or choose.</p><div class="sb-wrap"><pre class="blocks">${esc(l.code)}</pre></div>
+    <h3 style="margin-top:16px">🛠 Try it: step by step</h3><ol style="padding-left:22px;margin-top:6px">${l.steps.map(x => `<li style="margin:5px 0">${esc(x)}</li>`).join("")}</ol>
+    <div class="row" style="margin-top:8px"><a class="btn red sm" href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener">Open Scratch ↗</a></div>
+    <div class="notice warn" style="margin-top:14px"><b>🚀 Challenge:</b> ${esc(l.challenge)}</div>
+    <h3 style="margin-top:16px">✅ Check your understanding</h3><p class="small muted">Get all three right to complete the lesson.</p>
+    <div class="quiz">${l.quiz.map((q, qi) => `<div class="q" data-q="${qi}"><b>${qi + 1}. ${esc(q.q)}</b>${q.o.map((o, oi) => `<label class="chk"><input type="radio" name="q${qi}" value="${oi}"${done && oi === q.a ? " checked" : ""}> <span>${esc(o)}</span></label>`).join("")}<div class="small fb"></div></div>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><button class="btn red" id="quizGo">Check my answers</button></div>
+    <div class="row" style="margin-top:18px;justify-content:space-between">${prev ? `<button class="btn ghost sm" data-lesson="${prev}">← ${prev.toUpperCase()} ${esc(SA.BYID[prev].title)}</button>` : "<span></span>"}${next ? `<button class="btn sm" data-lesson="${next}">${next.toUpperCase()} ${esc(SA.BYID[next].title)} →</button>` : ""}</div></div>`;
+}
+function bindAcademy(){
+  const b = $("saBack"); if (b) b.onclick = () => { LESSON = ""; paint(); window.scrollTo({ top:0 }); };
+  const g = $("quizGo"); if (!g) return;
+  g.onclick = () => { const l = SA.BYID[LESSON]; let right = 0;
+    l.quiz.forEach((q, qi) => { const box = document.querySelector(`[data-q="${qi}"]`), sel = box.querySelector("input:checked"), ok = !!sel && +sel.value === q.a;
+      if (ok) right++; box.classList.toggle("right", ok); box.classList.toggle("wrong", !ok);
+      box.querySelector(".fb").innerHTML = ok ? "✅ " + esc(q.why) : (sel ? "❌ Not quite. Read the 📖 Learn it section again and try another answer." : "Choose an answer."); });
+    if (right === l.quiz.length){ DB.sa = DB.sa || {}; DB.sa.done = DB.sa.done || {}; const first = !DB.sa.done[LESSON]; DB.sa.done[LESSON] = DB.sa.done[LESSON] || Date.now(); changed(); tabsHTML();
+      toast(first ? "🎉 Lesson " + LESSON.toUpperCase() + " complete! " + saDone() + " of " + SA.LESSONS.length + " done." : "All correct!"); }
+    else toast(right + " of " + l.quiz.length + " correct. Fix the red ones and check again."); };
+}
+
+/* ---------- toolkit (Scratch or MakeCode) ---------- */
+let TKF = "all", TKQ = "", TKP = "";
 function toolkitView(){
-  return `<div class="card"><h2>🧰 MakeCode Arcade toolkit</h2><p class="muted" style="margin-top:4px">Recipes for the things most games need. Each card tells you where the block is and shows the same code in JavaScript. Build it in Blocks, then peek at JavaScript to learn how it looks as text.</p>
-    <div class="row" style="margin-top:10px"><input class="t" id="tkq" placeholder="Search: jump, coin, level, timer…" style="max-width:300px" value="${esc(TKQ)}"><select class="t" id="tkf" style="max-width:220px">${D.TOOL_TAGS.map(t => `<option value="${t[0]}"${t[0] === TKF ? " selected" : ""}>${esc(t[1])}</option>`).join("")}</select><a class="btn red sm" href="https://arcade.makecode.com/" target="_blank" rel="noopener">Open MakeCode ↗</a></div></div>
+  if (!TKP) TKP = PLAT();
+  const sc = TKP === "scratch";
+  return `<div class="card"><h2>🧰 Toolkit: recipes for the things most games need</h2><p class="muted" style="margin-top:4px">${sc ? "Each Scratch card shows the real blocks and links to the full lesson in the Scratch Academy, where it is explained step by step." : "Each card tells you where the block is and shows the same code in JavaScript. Build it in Blocks, then peek at JavaScript to learn how it looks as text."}</p>
+    <div class="row" style="margin-top:10px"><span class="segs"><button type="button" data-tkp="scratch" aria-pressed="${sc}">🐱 Scratch</button><button type="button" data-tkp="makecode" aria-pressed="${!sc}">🕹 MakeCode Arcade</button></span>
+    <input class="t" id="tkq" placeholder="Search: jump, coin, level, timer…" style="max-width:260px" value="${esc(TKQ)}"><select class="t" id="tkf" style="max-width:200px">${D.TOOL_TAGS.map(t => `<option value="${t[0]}"${t[0] === TKF ? " selected" : ""}>${esc(t[1])}</option>`).join("")}</select>
+    <a class="btn red sm" href="${sc ? "https://scratch.mit.edu/projects/editor/" : "https://arcade.makecode.com/"}" target="_blank" rel="noopener">Open ${sc ? "Scratch" : "MakeCode"} ↗</a></div></div>
     <div class="tk" id="tkl"></div>`;
 }
 function bindToolkit(){
-  const paintTK = () => { const q = TKQ.toLowerCase();
-    const list = D.TOOLKIT.filter(t => (TKF === "all" || t.tags.indexOf(TKF) >= 0 || (TKF !== "extension" && t.tags.indexOf("all") >= 0)) && (!q || (t.t + " " + t.why + " " + t.where + " " + t.code.join(" ")).toLowerCase().includes(q)));
-    $("tkl").innerHTML = list.map((t, i) => `<div class="tkc"><h3>${esc(t.t)}</h3><p class="small" style="margin-top:4px">${esc(t.why)}</p><div class="wh"><b>Blocks:</b> ${esc(t.where)}</div><pre class="code">${esc(t.code.join("\n"))}</pre><div class="row" style="margin-top:6px"><button class="btn ghost sm" data-cp="${D.TOOLKIT.indexOf(t)}">📋 Copy code</button></div><div class="bug">🐞 ${esc(t.bug)}</div></div>`).join("") || `<p class="muted">Nothing found. Try another word.</p>`;
+  const paintTK = () => { const q = TKQ.toLowerCase(), sc = TKP === "scratch", src = sc ? SA.TOOLKIT : D.TOOLKIT;
+    const list = src.filter(t => (TKF === "all" || t.tags.indexOf(TKF) >= 0 || (TKF !== "extension" && t.tags.indexOf("all") >= 0)) && (!q || (t.t + " " + t.why + " " + (t.where || "") + " " + [].concat(t.code).join(" ")).toLowerCase().includes(q)));
+    $("tkl").innerHTML = list.map(t => sc
+      ? `<div class="tkc"><h3>${esc(t.t)}</h3><p class="small" style="margin-top:4px">${esc(t.why)}</p><div class="sb-wrap"><pre class="blocks">${esc(t.code)}</pre></div><div class="row" style="margin-top:6px"><button type="button" class="btn ghost sm" data-lesson="${t.lesson}">📘 Full lesson: ${t.lesson.toUpperCase()} ${esc(SA.BYID[t.lesson].title)}</button></div><div class="bug">🐞 ${esc(t.bug)}</div></div>`
+      : `<div class="tkc"><h3>${esc(t.t)}</h3><p class="small" style="margin-top:4px">${esc(t.why)}</p><div class="wh"><b>Blocks:</b> ${esc(t.where)}</div><pre class="code">${esc(t.code.join("\n"))}</pre><div class="row" style="margin-top:6px"><button class="btn ghost sm" data-cp="${D.TOOLKIT.indexOf(t)}">📋 Copy code</button></div><div class="bug">🐞 ${esc(t.bug)}</div></div>`).join("") || `<p class="muted">Nothing found. Try another word.</p>`;
     $("tkl").querySelectorAll("[data-cp]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(D.TOOLKIT[+b.dataset.cp].code.join("\n")); toast("Copied. Paste into MakeCode's JavaScript view."); } catch(e){ toast("Select the code and copy it."); } });
+    $("tkl").querySelectorAll("[data-lesson]").forEach(b => b.onclick = () => openLesson(b.dataset.lesson));
+    drawBlocks();
   };
+  document.querySelectorAll("[data-tkp]").forEach(b => b.onclick = () => { TKP = b.dataset.tkp; paint(); });
   $("tkq").oninput = e => { TKQ = e.target.value; paintTK(); };
   $("tkf").onchange = e => { TKF = e.target.value; paintTK(); };
   paintTK();
@@ -549,7 +735,7 @@ function bindToolkit(){
 function rubricView(){
   return `<div class="card"><h2>📏 How I'm assessed</h2><p class="muted" style="margin-top:4px">This unit uses the four MYP criteria. Each stage gives evidence for one or two of them. Aim for the 7–8 column!</p>
     ${D.RUBRIC.map(r => `<h3 style="margin-top:16px">Criterion ${r.c}: ${esc(r.n)} <span class="muted small" style="font-weight:400">· ${esc(r.st)}</span></h3><table class="rb"><tr>${r.b.map(b => `<th>${b[0]}</th>`).join("")}</tr><tr>${r.b.map(b => `<td>${esc(b[1])}</td>`).join("")}</tr></table>`).join("")}
-    <div class="notice" style="margin-top:16px"><b>Remember:</b> your teacher looks at your workbook here AND your MakeCode game. Write in full sentences, use the hints, and test as you go.</div></div>`;
+    <div class="notice" style="margin-top:16px"><b>Remember:</b> your teacher looks at your workbook here AND your game (at least five levels). Write in full sentences, use the hints and the 📋 step-by-step guides, and test as you go.</div></div>`;
 }
 
 /* ---------- start ---------- */
