@@ -1152,6 +1152,7 @@ $("signBtn").onclick = async () => {
   const email = $("inEmail").value.trim().toLowerCase();
   if (!/^[^\s@]+@sisd\.ae$/i.test(email)){ err.textContent = "Please type your SISD school email address (ending in @sisd.ae). Personal emails can't be used."; return; }
   if (!chosenGrade){ err.textContent = "Please choose your grade."; return; }
+  if (CS_PAUSED_GRADES.includes(String(parseInt(chosenGrade, 10))) && !/test/i.test(name)){ err.textContent = "Computer Science for Grade " + String(chosenGrade).replace(/[^0-9A-Za-z]/g, "") + " is paused for now. Please check with your teacher."; return; }
   if (!teacher){ err.textContent = "Please choose your teacher from the list."; return; }
   if (!chosen){ err.textContent = "Please choose your level."; return; }
   if (!/^\d{4}$/.test(pin)){ err.textContent = "Your PIN must be exactly 4 numbers."; return; }
@@ -2727,7 +2728,18 @@ function sdcTask(title, kind){ if (SDCG && profile) SDC.task(sdcAcct(profile), t
 const schoolYear = t => (window.SDC && SDC.ay) ? SDC.ay(t) : (d => d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1)(new Date(t == null ? Date.now() : t));
 const PATH_UP = {beginner:"intermediate", intermediate:"advanced", advanced:"advanced", dp_beginner:"dp_intermediate", dp_intermediate:"dp_advanced", dp_advanced:"dp_advanced"};
 /* Computer Science is only for its own grades (6–8, 11–12): a Grade 9 or 10 account is stopped straight away */
+/* Paused grades (Dec 2026): Grade 6 Computer Science is on hold. Students are stopped at sign-in with a friendly
+   message; nothing is deleted and nothing is loaded or synced for them. To resume, remove the grade from this list. */
+const CS_PAUSED_GRADES = ["6"];
 function csGradeBlocked(acc){
+  if (acc && !isTesterAcc(acc) && CS_PAUSED_GRADES.includes(String(parseInt(acc.grade, 10)))){
+    try { if (window.SDC && SDC.log) SDC.log("cspaused", sdcAcct(acc), { grade: acc.grade }); } catch(e){}
+    try { if (profile === acc) signOutCS(false); } catch(e){}
+    const msg = "<b>Computer Science</b> for Grade " + String(acc.grade).replace(/[^0-9A-Za-z]/g, "") + " is paused for now. All your work is saved and will be here when the course opens again.";
+    try { if (window.SDC && SDC.signedOutNotice) SDC.signedOutNotice(msg, "bad"); else alert(msg.replace(/<[^>]+>/g, "")); } catch(e){}
+    try { if (window.SDC && SDC.leave) SDC.leave("paused"); } catch(e){}
+    return true;
+  }
   if (!acc || isTesterAcc(acc) || !window.SDC || !SDC.gradeOK || SDC.gradeOK("cs", acc.grade)) return false;
   try { SDC.log("wronggrade", sdcAcct(acc), { grade: acc.grade }); } catch(e){}
   try { if (profile === acc) signOutCS(false); } catch(e){}
