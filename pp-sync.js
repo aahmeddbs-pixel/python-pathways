@@ -83,6 +83,8 @@ function cfg(){
   [{ id: base.id, gid: base.gid }].concat(base.old).forEach(o => { if (o.id !== d.id && !d.old.some(x => x.id === o.id)) d.old.push(o); });
   return d;
 }
+/* 22 Dec 2026: before any look-up, make sure this computer knows the newest sync sheet */
+async function dirReady(){ try { if (window.SDC && SDC.dirReady) await SDC.dirReady(); } catch(e){} }
 function baseCfg(){
   const m = String(CFG.sheet).match(/\/spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{20,})/), f = String(CFG.form).match(/docs\.google\.com\/forms\/d\/(e\/)?([^/]+)\//);
   const entry = (String(CFG.form).match(/entry\.(\d+)=/) || [])[1];
@@ -168,7 +170,7 @@ async function column(c, strict){
 }
 async function cells(c, kind, idStart, limit){
   const out = []; let ok = 0, err = null, locs = [];
-  for (const s of [c].concat(c.old || [])){ try { locs = locs.concat((await column(s)).locs.map(l => Object.assign({ s }, l))); } catch(e){ err = e; } }   // the new sheet and the old, full one
+  (await Promise.all([c].concat(c.old || []).map(s => column(s).then(x => x.locs.map(l => Object.assign({ s }, l)), e => { err = e; return []; })))).forEach(x => { locs = locs.concat(x); });   // every sheet at once (one after another took too long with 13 sheets)
   await Promise.all(locs.map(l => gvizRaw(l.s, `select ${l.col} where ${l.col} starts with '${PFX}|${kind}|${idStart}' order by ${l.time} desc${limit ? " limit " + limit : ""}`, l.sheet)
     .then(r => { ok++; ((r.table && r.table.rows) || []).forEach(row => out.push(((row.c || [])[0] || {}).v || "")); }, e => { err = e; })));   // all at once
   if (!ok && err) throw err; return out;
@@ -200,7 +202,7 @@ async function publishWrap(email, pw, dk){
 }
 const newKey = () => e64(crypto.getRandomValues(new Uint8Array(32)));
 /* the student's account key, found from email + password on any device (null = no such account / wrong password) */
-async function findKey(email, pw){ const c = cfg(); if (!c) return null; return openWrap(c, await derive(email, pw)); }
+async function findKey(email, pw){ await dirReady(); const c = cfg(); if (!c) return null; return openWrap(c, await derive(email, pw)); }
 async function emailTaken(email){ const c = cfg(); if (!c) return false; const id = await emailId(email); return !!(versions(await cells(c, "E", id + "|", 1)))["E|" + id]; }
 async function push(dk, savedAt, bundle){ const c = cfg(); if (!c) return; queueRow("D", await dataId(dk), String(savedAt), await seal(dk, JSON.stringify({ v: 2, savedAt, bundle }))); flush(); }
 /* ---- 2 Dec 2026 (Computer Science, sync v3): only what changed is saved online ----
@@ -245,7 +247,7 @@ async function pullV3(c, dk, did){
   return { savedAt: x.savedAt, bundle: { acct: x.acct, progress }, v3: true };
 }
 async function pull(dk){
-  const c = cfg(); if (!c) return null; const did = await dataId(dk);
+  await dirReady(); const c = cfg(); if (!c) return null; const did = await dataId(dk);
   const [xRows, dRows] = await Promise.all([cells(c, "X", did + "|", 1).catch(() => []), cells(c, "D", did + "|", 1).catch(() => [])]);
   if (xRows.length && verOf(xRows) >= verOf(dRows)){ const r = await pullV3(c, dk, did); if (r) return r; }
   return pullFull(dk);
@@ -258,8 +260,10 @@ async function pullFull(dk){
 /* 25 Nov 2026: the version of the newest saved copy, read from the new sheet only (one small, quick read), so an open
    page can tell within seconds that another computer has saved newer work */
 async function head(dk){
-  const c = cfg(); if (!c) return 0; const did = await dataId(dk), L = (await column(c)).locs;
-  const got = await Promise.all(L.map(l => gvizRaw(c, `select ${l.col} where ${l.col} starts with '${PFX}|D|${did}|' or ${l.col} starts with '${PFX}|X|${did}|' order by ${l.time} desc limit 1`, l.sheet).then(r => r, () => null)));
+  const c = cfg(); if (!c) return 0; const did = await dataId(dk);
+  // the newest sheet and the one before it: a computer that hasn't heard of a new sheet yet still saves into the previous one
+  const L = [].concat(...await Promise.all([c].concat((c.old || []).slice(0, 1)).map(s => column(s).then(x => x.locs.map(l => Object.assign({ s }, l)), () => []))));
+  const got = await Promise.all(L.map(l => gvizRaw(l.s, `select ${l.col} where ${l.col} starts with '${PFX}|D|${did}|' or ${l.col} starts with '${PFX}|X|${did}|' order by ${l.time} desc limit 1`, l.sheet).then(r => r, () => null)));
   let best = 0; got.forEach(r => (((r && r.table && r.table.rows) || [])).forEach(row => { const v = +String(((row.c || [])[0] || {}).v || "").split("|")[3] || 0; if (v > best) best = v; }));
   return best;
 }
